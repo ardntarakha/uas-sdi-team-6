@@ -1,0 +1,10 @@
+services:
+  web:
+    environment:
+      APP_ENV: staging
+      FAULT_INJECTION_ENABLED: "true"
+    volumes:
+      - staging-data:/data
+
+volumes:
+  staging-data:

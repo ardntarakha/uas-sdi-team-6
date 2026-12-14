@@ -1,0 +1,22 @@
+services:
+  web:
+    image: ${IMAGE_REF:-equipment-lending:dev}
+    build: .
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      APP_VERSION: ${APP_VERSION:-0.1.0-dev}
+      APP_COMMIT: ${APP_COMMIT:-working-tree}
+      DATABASE_PATH: /data/loans.sqlite3
+      FAULT_INJECTION_ENABLED: ${FAULT_INJECTION_ENABLED:-false}
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    volumes:
+      - app-data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  app-data:

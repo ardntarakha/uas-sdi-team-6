@@ -1,0 +1,12 @@
+.git
+.github
+.venv
+__pycache__
+.pytest_cache
+.coverage
+tests
+instance
+*.sqlite3
+*.db
+.env
+backups

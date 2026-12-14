@@ -1,0 +1,9 @@
+:root { --surface: #fff; --canvas: #f4f7f5; --ink: #15261d; }
+body { background: var(--canvas); color: var(--ink); }
+.navbar-brand { letter-spacing: -.02em; }
+.panel, .summary-card { background: var(--surface); border: 1px solid #e3eae5; border-radius: 1rem; padding: 1.25rem; box-shadow: 0 .25rem 1.2rem #183c2810; }
+.summary-card { min-height: 8rem; }
+.metric { background: #f5f8f6; border-radius: .75rem; padding: .8rem; display: flex; flex-direction: column; gap: .25rem; }
+.metric span { color: #607168; font-size: .85rem; }
+.metric strong { font-size: 1.3rem; }
+.table { --bs-table-bg: transparent; }

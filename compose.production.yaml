@@ -1,0 +1,10 @@
+services:
+  web:
+    environment:
+      APP_ENV: production-demo
+      FAULT_INJECTION_ENABLED: "false"
+    volumes:
+      - production-data:/data
+
+volumes:
+  production-data:
