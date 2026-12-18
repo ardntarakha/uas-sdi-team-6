@@ -102,39 +102,7 @@ def dashboard():
 
 @bp.get("/catalog")
 def inventory():
-    all_tools = _tools()
-    category = request.args.get("category", "").strip()
-    query = request.args.get("q", "").strip()
-    categories = sorted({tool["category"] for tool in all_tools})
-    folded_query = query.casefold()
-    matching_tools = [
-        tool for tool in all_tools
-        if (not category or tool["category"] == category)
-        and (not folded_query or folded_query in tool["name"].casefold())
-    ]
-    per_page = 6
-    total_pages = max(1, (len(matching_tools) + per_page - 1) // per_page)
-    page = min(max(request.args.get("page", 1, type=int) or 1, 1), total_pages)
-    start = (page - 1) * per_page
-    total_units = sum(tool["total_quantity"] for tool in all_tools)
-    available_units = sum(tool["available"] for tool in all_tools)
-    return render_template(
-        "inventory.html",
-        tools=matching_tools[start:start + per_page],
-        categories=categories,
-        selected_category=category,
-        search_query=query,
-        tool_count=len(all_tools),
-        total_units=total_units,
-        available_count=available_units,
-        borrowed_count=total_units - available_units,
-        result_count=len(matching_tools),
-        page=page,
-        total_pages=total_pages,
-        page_numbers=range(max(1, page - 2), min(total_pages, page + 2) + 1),
-        page_start=start + 1 if matching_tools else 0,
-        page_end=min(start + per_page, len(matching_tools)),
-    )
+    return render_template("inventory.html", tools=_tools())
 
 
 def _render_loans(error=None, form_data=None, created=False, status=200):
