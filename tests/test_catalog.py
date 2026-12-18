@@ -25,7 +25,7 @@ def test_catalog_availability_filter_shows_normal_stock_items(client):
     response = client.get("/catalog?availability=available")
     assert response.status_code == 200
     assert b'value="available" selected' in response.data
-    assert b"Keyboard Digital" in response.data
+    assert b"Gitar Akustik" in response.data
     assert b"0 dari" not in response.data
 
 
