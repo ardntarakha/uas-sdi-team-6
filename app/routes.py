@@ -105,12 +105,26 @@ def inventory():
     all_tools = _tools()
     category = request.args.get("category", "").strip()
     query = request.args.get("q", "").strip()
+    availability = request.args.get("availability", "").strip()
+    if availability not in {"available", "limited", "unavailable"}:
+        availability = ""
     categories = sorted({tool["category"] for tool in all_tools})
     folded_query = query.casefold()
+
+    def matches_availability(tool):
+        if availability == "available":
+            return tool["available"] > 0 and tool["available"] / max(tool["total_quantity"], 1) > 0.25
+        if availability == "limited":
+            return tool["available"] > 0 and tool["available"] / max(tool["total_quantity"], 1) <= 0.25
+        if availability == "unavailable":
+            return tool["available"] <= 0
+        return True
+
     matching_tools = [
         tool for tool in all_tools
         if (not category or tool["category"] == category)
         and (not folded_query or folded_query in tool["name"].casefold())
+        and matches_availability(tool)
     ]
     per_page = 6
     total_pages = max(1, (len(matching_tools) + per_page - 1) // per_page)
@@ -123,6 +137,7 @@ def inventory():
         tools=matching_tools[start:start + per_page],
         categories=categories,
         selected_category=category,
+        selected_availability=availability,
         search_query=query,
         tool_count=len(all_tools),
         total_units=total_units,

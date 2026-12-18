@@ -21,6 +21,48 @@ def test_catalog_search_and_category_filter(client):
     assert b"Keyboard Digital" not in response.data
 
 
+def test_catalog_availability_filter_shows_normal_stock_items(client):
+    response = client.get("/catalog?availability=available")
+    assert response.status_code == 200
+    assert b'value="available" selected' in response.data
+    assert b"Keyboard Digital" in response.data
+    assert b"0 dari" not in response.data
+
+
+def test_catalog_availability_filters_distinguish_limited_and_empty_stock(client, app):
+    with app.app_context():
+        db = get_db()
+        guitar_id = db.execute("SELECT id FROM tools WHERE name='Gitar Akustik'").fetchone()[0]
+        drum_id = db.execute("SELECT id FROM tools WHERE name='Drum Set'").fetchone()[0]
+        db.executemany(
+            "INSERT INTO loans (tool_id, borrower_name, quantity, borrowed_at, due_at, status) VALUES (?, ?, ?, ?, ?, 'active')",
+            [
+                (guitar_id, "Peminjam Uji", 3, "2026-12-18", "2026-12-20"),
+                (drum_id, "Peminjam Uji", 2, "2026-12-18", "2026-12-20"),
+            ],
+        )
+        db.commit()
+
+    limited = client.get("/catalog?availability=limited")
+    unavailable = client.get("/catalog?availability=unavailable")
+    available = client.get("/catalog?availability=available")
+    assert limited.status_code == unavailable.status_code == available.status_code == 200
+    assert b"Gitar Akustik" in limited.data
+    assert b"Drum Set" not in limited.data
+    assert b"Drum Set" in unavailable.data
+    assert b"Gitar Akustik" not in unavailable.data
+    assert b"Keyboard Digital" in available.data
+    assert b"Gitar Akustik" not in available.data
+    assert b"Drum Set" not in available.data
+
+
+def test_catalog_invalid_availability_filter_is_safe(client):
+    invalid = client.get("/catalog?availability=unknown")
+    all_items = client.get("/catalog")
+    assert invalid.status_code == 200
+    assert invalid.data.count(b'class="product-card"') == all_items.data.count(b'class="product-card"')
+
+
 def test_catalog_empty_state_and_pagination(client, app):
     assert "Alat tidak ditemukan".encode() in client.get("/catalog?q=tidak-ada").data
     with app.app_context():
