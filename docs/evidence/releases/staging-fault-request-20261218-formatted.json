@@ -1,0 +1,10 @@
+{
+  "time": "2026-12-18T14:43:39.995Z",
+  "service": "equipment-lending",
+  "request_id": "c1a8390c-4b8d-4289-b364-1d752aea80ef",
+  "route": "/ops/smoke",
+  "status": 503,
+  "duration_ms": 0.09,
+  "storage_open_ms": 0,
+  "spans": []
+}

@@ -1,96 +1,85 @@
-# Operations Runbook
+# Operations Runbook SoundGear
 
-Gunakan data sintetis untuk seluruh demo. Fault injection dan restore yang mengubah record hanya dijalankan pada staging/disposable environment. Jangan menghapus volume database yang sudah ada.
+Gunakan data sintetis. Fault injection dan restore dilakukan hanya di staging. Production demo tidak dipakai untuk uji transaksi atau restore. Jangan menghapus named volume database.
 
-## Menjalankan lokal (PowerShell)
+## Peta versi dan port
 
-```powershell
-Copy-Item .env.example .env
-# Ganti SECRET_KEY placeholder dengan nilai acak untuk lokal.
-docker compose up --build -d
-Invoke-RestMethod http://localhost:8000/health
-Invoke-RestMethod http://localhost:8000/ready
-Invoke-RestMethod http://localhost:8000/version
-```
+- localhost:5002 — preview lokal v1.0.0.
+- localhost:5003 — preview lokal v1.1.0.
+- localhost:5001 — staging, saat ini v1.1.0.
+- localhost:5000 — production demo, saat ini v1.1.0 dengan digest yang sama seperti staging.
 
-Buka `http://localhost:8000`. SQLite berada di named volume. `docker compose down` mempertahankan volume; jangan gunakan `down -v` pada data yang ingin disimpan. Staging dan production demo menerima `FLASK_SECRET_KEY` dari GitHub Environment Secret. Untuk endpoint demo HTTP, `SESSION_COOKIE_SECURE=false`; set ke `true` bila dipasang di belakang HTTPS.
+Untuk menjalankan preview v1.1.0 dari source repository di Windows PowerShell:
+
+    $env:HOST_PORT = '5003'
+    $env:APP_VERSION = 'v1.1.0'
+    $env:APP_COMMIT = 'a79c1e7a820c983d68683aff4d50341c091629df'
+    docker compose --project-name soundgear-v110-preview up --build -d web
+
+Buka http://localhost:5003. Container preview menggunakan volume `soundgear-v110-preview_app-data`, terpisah dari volume staging dan production demo. Jika preview sudah menyala, cukup buka alamatnya. Cara menjalankan tanpa Docker ada di README.
 
 ## CI failure drill
 
-Buat branch singkat, tambahkan assertion yang sengaja gagal, lalu buat/update pull request agar trigger `pull_request` berjalan. Pastikan job tes gagal dan build/deploy dilewati. Hapus assertion, kirim perbaikan, dan simpan link run gagal serta bukti versi production tidak berubah.
+Buat branch uji, tambahkan assertion yang sengaja gagal, dan buat pull request. Pastikan job test gagal dan build/deploy dilewati. Setelah bukti dikumpulkan, hapus assertion tersebut dari branch uji. Catat run gagal serta versi environment.
 
-## Simulasi 503, alert, dan rollback
+Run terdokumentasi: GitHub Actions 50223839811, job test gagal. Build dan deployment dilewati.
 
-Pada staging (`http://localhost:5001`), buka Dashboard dan aktifkan tombol berlabel simulasi 503. Buka layar Peminjaman & Pengembalian dan kirim 10 POST peminjaman; fault aktif menghasilkan 503 sebelum validasi form. Pastikan request ID, JSON log, dan alert muncul di Dashboard. Matikan fault, kirim 100 request sukses ke `/health`, lalu pastikan alert bersih.
+## Fault 503 dan pemulihan
 
-Periksa log staging:
+Lakukan hanya di staging, dengan FAULT_INJECTION_ENABLED=true. Aktifkan simulasi dari dashboard staging, kirim POST /ops/smoke, lalu catat status 503, X-Request-ID, log JSON, dan metrik alert. Matikan simulasi dari dashboard setelah sampel terkumpul.
 
-```powershell
-docker compose --project-name team6-staging -f compose.yaml -f compose.staging.yaml logs --tail 100 web
-```
+Drill 18 Desember 2026 menghasilkan 10/10 respons HTTP 503 dan alert error rate above 5%. Fault dinonaktifkan. Setelah 100 GET /health menghasilkan HTTP 200 dan POST /ops/smoke menghasilkan HTTP 200, dashboard kembali Normal. Metrics process window bersifat kumulatif sejak container mulai; window alert yang paling banyak memuat 100 sampel dapat pulih lebih dahulu.
 
-Rollback ke image digest yang diketahui baik:
+Bukti terminal terstruktur:
+- docs/evidence/releases/staging-alert-threshold-20261218.txt
+- docs/evidence/releases/staging-alert-recovery-20261218.txt
 
-```powershell
-./deploy/rollback.ps1 -Environment staging -KnownGoodImageRef 'ghcr.io/OWNER/REPOSITORY@sha256:DIGEST' -Version 'v1.0.0' -Commit 'FULL_COMMIT_SHA'
-Invoke-RestMethod http://localhost:5001/ready
-Invoke-RestMethod http://localhost:5001/version
-```
+Log staging dapat diperiksa dengan perintah:
 
-Catat waktu deteksi, tindakan, verifikasi, serta postmortem singkat. Rollback versi tidak memulihkan data SQLite.
+    docker compose --project-name team6-staging -f compose.yaml -f compose.staging.yaml logs --tail 100 web
 
-## Backup dan restore data
+## Rollback image
 
-Pada staging disposable, buat pinjaman sintetis dan catat ID-nya. Buat backup:
+Rollback mengganti image dengan digest known-good dan tidak mengembalikan database. Contoh rollback staging ke v1.0.0:
 
-```powershell
-./deploy/backup-restore.ps1 -Action backup -Environment staging
-```
+    ./deploy/rollback.ps1 -Environment staging -KnownGoodImageRef 'ghcr.io/ardntarakha/uas-sdi-team-6@sha256:d1c50eabc2496f166e2999e98aee1d780c40fe68b89cb1a53ba4005ac8a7f848' -Version 'v1.0.0' -Commit 'cafa73d64b6db493dacbc5730a062fee309ba0ab'
 
-Hapus hanya record uji yang dicatat tadi pada staging, jangan jalankan langkah ini pada production demo. Ganti `123` dengan ID record uji:
+Deploy kembali ke v1.1.0 menggunakan deploy/deploy.ps1 dan digest 8d9e5f7ecbb483e3e01f41461460b829cf00df23ac4715a151cdd78acc518cf8. Skrip memeriksa /ready, /version, dan transaksi smoke. Drill tercatat: rollback 8,89 detik, deploy maju 7,46 detik hingga verifikasi smoke; interval probe readiness pada recreate 1,89 detik dengan polling 100 ms. Interval probe bukan ukuran downtime penuh. Rincian ada di docs/evidence/releases/staging-rollback-drill-20261218.json.
 
-```powershell
-docker compose --project-name team6-staging -f compose.yaml -f compose.staging.yaml exec -T web python -c "import sqlite3; d=sqlite3.connect('/data/loans.sqlite3'); d.execute('DELETE FROM loans WHERE id=?',(123,)); d.commit(); print('deleted rows:', d.execute('SELECT changes()').fetchone()[0]); d.close()"
-```
+## Backup dan restore
 
-Restore backup dan periksa readiness serta record yang dipulihkan:
+Buat backup staging:
 
-```powershell
-./deploy/backup-restore.ps1 -Action restore -Environment staging -BackupFile '.\backups\staging-TIMESTAMP.sqlite3'
-Invoke-RestMethod http://localhost:5001/ready
-```
+    ./deploy/backup-restore.ps1 -Action backup -Environment staging
 
-Restore script menghentikan service saat restore dan memeriksa integritas SQLite. Ini prosedur terpisah dari rollback image.
+Backup saat ini: backups/staging-20261218-220456.sqlite3, 28.672 byte. Proses backup menjalankan SQLite integrity_check.
 
-## Persistensi setelah container dibuat ulang
+Pulihkan snapshot yang dipilih:
 
-Pada staging, buat pinjaman sintetis dan catat ID-nya. Deploy ulang digest yang sama tanpa menghapus volume:
+    ./deploy/backup-restore.ps1 -Action restore -Environment staging -BackupFile '.\backups\staging-20261218-220456.sqlite3'
+    Invoke-RestMethod http://localhost:5001/ready
+    Invoke-WebRequest http://localhost:5001/loans
 
-```powershell
-$env:IMAGE_REF = 'ghcr.io/OWNER/REPOSITORY@sha256:DIGEST'
-$env:APP_VERSION = 'v1.0.0'
-$env:APP_COMMIT = 'FULL_COMMIT_SHA'
-./deploy/deploy.ps1 -Environment staging -ImageRef $env:IMAGE_REF -Version $env:APP_VERSION -Commit $env:APP_COMMIT
-```
+Skrip menghentikan aplikasi, menjalankan restore/integrity check dalam helper container, lalu menyalakan ulang aplikasi. Setelah percobaan pertama mengalami masalah akses bind mount OneDrive, skrip diperbarui untuk menyalin backup ke helper container dengan docker cp dan telah berhasil dijalankan ulang. Verifikasi yang tercatat: integrity_check=ok, /ready ready, halaman pinjaman HTTP 200, dan Demo Persistensi ditemukan.
 
-Pastikan ID transaksi yang sama masih terlihat. Catat interruption selama strategi recreate.
+Restore tersebut menerapkan snapshot yang dibuat sesaat sebelumnya; tidak ada record yang dihapus sebelum restore. Ini memverifikasi integritas dan alur pemulihan snapshot, bukan pemulihan record yang sengaja dihapus. Jangan jalankan DELETE pada staging aktif untuk membuat bukti. Skenario kehilangan record memerlukan environment/volume disposable yang terpisah dan prosedur yang telah disiapkan khusus.
+
+## Persistensi setelah recreate
+
+Buat transaksi demo sintetis di staging dan catat identitas record. Deploy ulang digest yang sama tanpa menghapus volume, lalu pastikan record tetap tersedia. Screenshot persistensi yang terkumpul ada di docs/evidence/screenshots/16-persistence-before-recreate.png dan 17-persistence-after-recreate.png.
 
 ## Benchmark
 
-Jalankan baseline dan versi perbaikan di mesin, environment, data awal, concurrency, dan request yang sama. Minimal 100 request untuk masing-masing versi:
+Benchmark terbaru menjalankan 100 GET /health dengan concurrency 1 untuk setiap preview lokal. Data JSON berada di docs/evidence/benchmark/benchmark-v1.0.0-current-20261218.json dan benchmark-v1.1.0-current-20261218.json. Satu snapshot CPU/RAM diambil setelah run dan bukan nilai rata-rata. Hasil satu run bersifat indikatif.
 
-```powershell
-./deploy/benchmark.ps1 -BaseUrl http://localhost:5001 -Environment staging -Count 100 -OutputFile .\baseline.json
-# Setelah versi perbaikan tersedia dan data uji disamakan:
-./deploy/benchmark.ps1 -BaseUrl http://localhost:5001 -Environment staging -Count 100 -OutputFile .\after.json
-```
+- v1.0.0: 100 sukses, 0 error, 115,51 request/detik, P95 11,79 ms.
+- v1.1.0: 100 sukses, 0 error, 131,55 request/detik, P95 8,81 ms.
 
-JSON merekam throughput, error rate, P95, versi/commit, serta satu snapshot CPU/RAM container yang dipilih. Snapshot bukan nilai rata-rata. Catat juga durasi build, ukuran image, ukuran data, biaya aktual, dan spesifikasi laptop.
+Jalankan benchmark hanya pada URL dan container yang sedang aktif. Untuk preview v1.1.0, ambil container ID dari Compose lalu jalankan script:
 
-## Checklist artefak rilis
+    $container = docker compose --project-name soundgear-v110-preview ps -q web
+    ./deploy/benchmark.ps1 -BaseUrl 'http://127.0.0.1:5003' -EndpointPath '/health' -Count 100 -Environment local -ContainerName $container
 
-- Pertahankan tag `v1.0.0`; buat `v1.1.0` hanya untuk commit rilis yang telah disepakati.
-- Simpan URL workflow, image GHCR dan digest, versi/commit kedua environment.
-- Simpan Trivy report, CycloneDX SBOM, dan BuildKit provenance.
-- Simpan bukti CI failure, 503/alert/rollback, backup/restore, dan persistensi.
-- Simpan JSON benchmark, waktu build, ukuran image/data, biaya, serta bukti kontribusi tim.
+## Status pengumpulan
+
+Screenshot aplikasi dan output render berada di docs/evidence/screenshots/. Data mentah benchmark, release, fault, dan restore berada di docs/evidence/benchmark/ dan docs/evidence/releases/. Alur demo telah dijelaskan dalam laporan final dengan gambar pendukung. Environment production-demo dikonfigurasi untuk meminta persetujuan reviewer aten302 sebelum deployment. Biaya deployment lokal yang tercatat adalah Rp0 untuk sewa VPS; listrik dan internet tidak dihitung.

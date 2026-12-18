@@ -1,61 +1,13 @@
-# Laporan Final Project SDI — Kelompok 6
+# Catatan Penyusunan Laporan Final
 
-> Maksimal enam halaman di luar lampiran. Ganti setiap `[lengkapi]` dengan bukti aktual. Jangan mengisi hasil deployment, drill, benchmark, biaya, atau kontribusi berdasarkan perkiraan.
+Laporan final yang dipakai untuk pengumpulan: docs/Laporan_SDI_Kelompok6.docx. Catatan validasi dan tautan artefak pendukung: docs/local-validation-results.md. Diagram arsitektur: docs/architecture.md.
 
-## 1. Ringkasan dan pemetaan kebutuhan
+## Data yang dipakai
 
-**Aplikasi:** Equipment Lending (Peminjaman Alat)  
-**Repository:** `ardntarakha/uas-sdi-team-6`  
-**Commit final:** [lengkapi]  
-**Anggota:** [nama dan NIM]
-
-| Kebutuhan UAS | Implementasi | Bukti (tautan/lampiran) | Status |
-|---|---|---|---|
-| Katalog, peminjaman, pengembalian | [rute/layar] | [lengkapi] | [belum diuji / lulus / gagal] |
-| CI, image, digest, promosi dua environment | [workflow] | [lengkapi] | [status] |
-| Monitoring dan pemulihan | [endpoint/runbook] | [lengkapi] | [status] |
-
-Database baru menggunakan tabel `tools` dan `loans`, dengan tiga layar inti. Database lama boleh masih menyimpan tabel akun atau permintaan pengembalian; jelaskan bahwa aplikasi baru tidak menggunakannya dan tidak menghapusnya.
-
-## 2. Keputusan desain dan alur rilis
-
-- Arsitektur: Flask, SQLite pada named volume, Docker Compose, GitHub Actions, GHCR, runner Windows.
-- Perubahan kecil v1.1.0: [jelaskan satu perubahan dan alasan].
-- Strategi recreate dan downtime terukur: [durasi dan metode ukur].
-- v1.0.0: commit `[SHA]`, image `[referensi@digest]`, staging `[versi]`, production demo `[versi]`.
-- v1.1.0: commit `[SHA]`, image `[referensi@digest]`, staging `[versi]`, production demo `[versi]`.
-- Tautan PR/workflow dan bukti digest yang sama pada kedua environment: [lengkapi].
-
-## 3. Observabilitas dan gangguan
-
-Jelaskan window metrik, denominator, definisi error, metode P95, alert, serta kondisi stale.
-
-| Drill | Bukti sebelum/saat/sesudah | Waktu deteksi/tindakan/verifikasi | Hasil |
-|---|---|---|---|
-| CI test gagal; rilis terhenti | [tautan/artifact] | [lengkapi] | [status] |
-| 503, diagnosis, rollback, transaksi pulih | [log, request ID, dashboard, versi] | [lengkapi] | [status] |
-| Backup, penghapusan record staging, restore | [ID record dan hasil pemeriksaan] | [lengkapi] | [status] |
-| Recreate container; data tetap ada | [ID record sebelum/sesudah] | [lengkapi] | [status] |
-
-**Postmortem singkat:** [dampak, penyebab, tindakan, pencegahan].
-
-## 4. Kinerja, resource, dan biaya
-
-| Ukuran | Baseline | Sesudah perbaikan |
-|---|---:|---:|
-| Versi/commit | [lengkapi] | [lengkapi] |
-| Request valid / concurrency | [>=100 / nilai] | [>=100 / nilai] |
-| Throughput (request/detik) | [hasil] | [hasil] |
-| Error rate | [hasil] | [hasil] |
-| P95 (ms) | [hasil] | [hasil] |
-| CPU dan RAM | [snapshot/alat ukur] | [snapshot/alat ukur] |
-
-Lampirkan JSON hasil benchmark dan jelaskan mesin, kondisi data, serta keterbatasan snapshot resource. Catat waktu build, ukuran image, ukuran penyimpanan, dan biaya tunai aktual: [lengkapi].
-
-## 5. Keamanan, kontribusi, dan penggunaan AI
-
-- Scan Trivy dan temuan yang ditindaklanjuti: [tautan/artefak dan ringkasan aktual].
-- SBOM CycloneDX serta provenance: [tautan/artefak].
-- Kontribusi tiap anggota dan bukti issue/PR/artefak: [lengkapi].
-- Penggunaan AI dan bagian yang dibantu: [lengkapi].
-- Pelajaran utama dan batasan yang masih ada: [lengkapi].
+- Rilis: v1.0.0 commit cafa73d64b6db493dacbc5730a062fee309ba0ab dan v1.1.0 commit a79c1e7a820c983d68683aff4d50341c091629df.
+- Pipeline sukses: GitHub Actions run 50260418735; CI failure drill: run 50223839811.
+- Benchmark terbaru: 100 GET /health per versi, concurrency 1, 0 error pada kedua rilis. JSON sumber berada di docs/evidence/benchmark/.
+- Fault staging: 10 respons 503; recovery: 100 health check HTTP 200, smoke HTTP 200, dashboard Normal.
+- Backup/restore tercatat pada staging dengan snapshot 28.672 byte dan integrity_check=ok. Tidak ada record yang dihapus sebelum restore; jangan menyebutnya uji pemulihan record yang terhapus.
+- Image v1.0.0 berukuran 195.425.137 byte; image v1.1.0 195.454.752 byte.
+- Host: Windows 11, Ryzen 7 5800H, 8 core/16 logical processor, RAM 15,4 GiB. Biaya sewa VPS/cloud lokal Rp0; listrik dan internet tidak diukur.

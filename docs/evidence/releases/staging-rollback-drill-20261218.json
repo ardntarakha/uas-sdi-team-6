@@ -1,0 +1,40 @@
+{
+  "checked_at": "2026-12-18T18:14:38+07:00",
+  "scope": "staging only; production demo was not redeployed",
+  "persistent_volume": "team6-staging_staging-data",
+  "rollback": {
+    "from_version": "v1.1.0",
+    "to_version": "v1.0.0",
+    "commit": "cafa73d64b6db493dacbc5730a062fee309ba0ab",
+    "image_digest": "sha256:d1c50eabc2496f166e2999e98aee1d780c40fe68b89cb1a53ba4005ac8a7f848",
+    "script": "deploy/rollback.ps1",
+    "elapsed_to_readiness_version_and_transaction_smoke_seconds": 8.89,
+    "readiness": "ready",
+    "version": "v1.0.0",
+    "business_smoke": "loan-return-roundtrip succeeded; persisted_demo_data=false",
+    "screenshot_status": "captured: docs/evidence/screenshots/26-staging-rollback-v100.png"
+  },
+  "forward_deploy": {
+    "from_version": "v1.0.0",
+    "to_version": "v1.1.0",
+    "commit": "a79c1e7a820c983d68683aff4d50341c091629df",
+    "image_digest": "sha256:8d9e5f7ecbb483e3e01f41461460b829cf00df23ac4715a151cdd78acc518cf8",
+    "script": "deploy/deploy.ps1",
+    "elapsed_to_readiness_version_and_transaction_smoke_seconds": 7.46,
+    "measured_readiness_unavailability_seconds": 1.89,
+    "probe_sampling_interval_ms": 100,
+    "readiness": "ready",
+    "version": "v1.1.0",
+    "business_smoke": "loan-return-roundtrip succeeded; persisted_demo_data=false",
+    "screenshot_status": "captured: docs/evidence/screenshots/27-staging-forward-v110.png"
+  },
+  "post_drill_check": {
+    "staging_version": "v1.1.0",
+    "staging_commit": "a79c1e7a820c983d68683aff4d50341c091629df",
+    "staging_volume": "team6-staging_staging-data",
+    "production_version": "v1.1.0",
+    "production_commit": "a79c1e7a820c983d68683aff4d50341c091629df",
+    "production_volume": "team6-production_production-data"
+  },
+  "interpretation": "1.89 seconds is the observed interval from the first failed /ready probe to the first ready response during the forward recreate deployment, sampled at about 100 ms. 8.89 and 7.46 seconds are full rollback/forward script durations through their built-in smoke tests; they are recovery durations, not service outage durations."
+}

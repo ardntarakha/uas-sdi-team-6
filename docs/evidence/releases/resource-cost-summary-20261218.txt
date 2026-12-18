@@ -1,0 +1,13 @@
+SoundGear resource and local cost summary
+Environment: local Docker on Windows 11
+Machine: AMD Ryzen 7 5800H with Radeon Graphics         ; 8 cores / 16 logical processors; 15.4 GiB RAM
+Docker image v1.0.0: 195425137 bytes (186.4 MiB)
+Docker image v1.1.0: 195454752 bytes (186.4 MiB)
+Staging backup file: 28672 bytes (28 KiB); integrity_check=ok
+Build job: 1m 19s; complete release pipeline: 5m 37s (successful GitHub Actions run)
+Rollback readiness/version/smoke: 8.89s; forward deploy readiness/version/smoke: 7.46s
+Forward recreate observed readiness interval: 1.89s; probe interval: 100ms
+v1.0.0 benchmark: 100/100 success; 115.51 req/s; P95 11.79 ms; CPU 44.10%; memory 42.54MiB / 7.461GiB
+v1.1.0 benchmark: 100/100 success; 131.55 req/s; P95 8.81 ms; CPU 0.04%; memory 43.68MiB / 7.461GiB
+Infrastructure rental: Rp0 (local run; no VPS rental)
+Electricity and internet costs are not included.

@@ -1,0 +1,20 @@
+Local Git contribution record
+Checked: 2026-12-18T17:27:35.6458575+07:00
+Scope: commits reachable from refs present in this local clone.
+
+Commit history:
+a79c1e7a820c983d68683aff4d50341c091629df | Ardentha Rakha Pratama <ardentharakha123@gmail.com> | 2026-12-18 15:50:02 +0700 | fix: fit full instrument photos in catalog cards
+cafa73d64b6db493dacbc5730a062fee309ba0ab | Ardentha Rakha Pratama <ardentharakha123@gmail.com> | 2026-12-18 15:32:10 +0700 | feat: simplify v1.0.0 catalog baseline
+7295ccc843d4bd50d1c0082907b8ff53a52cd5d9 | Ardentha Rakha Pratama <ardentharakha123@gmail.com> | 2026-12-18 15:21:28 +0700 | feat: make catalog filters interactive and add instrument details
+70b27c24e12e2e5719e14534003c5eafca88c3b6 | Ardentha Rakha Pratama <ardentharakha123@gmail.com> | 2026-12-18 15:06:45 +0700 | test: fix catalog availability assertion
+5d194caad4a710dbbfaef5d396a695ba8838497e | Ardentha Rakha Pratama <ardentharakha123@gmail.com> | 2026-12-18 15:04:30 +0700 | feat: add availability filter for v1.1.0
+4680218d49ccef41efdb9c6a25cf4f9448ff5bdb | Ardentha Rakha Pratama <ardentharakha123@gmail.com> | 2026-12-18 14:07:42 +0700 | feat: refresh SoundGear visual identity
+65915a361a70af36ef6bcceb8668b587499f2109 | Ardentha Rakha Pratama <ardentharakha123@gmail.com> | 2026-12-18 11:19:25 +0700 | test: add temporary CI failure drill
+9897e9853114071abb5d36fc5aa3f5ea886ce61b | Ardentha Rakha Pratama <ardentharakha123@gmail.com> | 2026-12-18 10:38:27 +0700 | feat: simplify equipment lending for v1.1.0
+27aeadb012103ee41ab886d7c6952e048d63be39 | Ardentha Rakha Pratama <ardentharakha123@gmail.com> | 2026-12-15 04:11:12 +0700 | ci: retry staging with pwsh path
+f196912d93e41ba66dd83d5cf235a37c142181d8 | Ardentha Rakha Pratama <ardentharakha123@gmail.com> | 2026-12-15 04:05:05 +0700 | ci: retry deployment with PowerShell 7
+67c7d55ff353a373f12532dff4704cd2ccf01726 | Ardentha Rakha Pratama <ardentharakha123@gmail.com> | 2026-12-15 03:41:42 +0700 | ci: retry staging deployment
+f1e1e8b07e3c8684638b1aea0e3cd5b73443786e | Ardentha Rakha Pratama <ardentharakha123@gmail.com> | 2026-12-15 03:09:01 +0700 | chore: initial equipment lending system
+
+Author summary:
+    12	Ardentha Rakha Pratama <ardntarakha123@gmail.com>

@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-18T15:19:50.0281435Z",
+  "commit": "a79c1e7a820c983d68683aff4d50341c091629df",
+  "version": "v1.1.0",
+  "environment": "local",
+  "container_id": "62c91c75130f58b61a034d09ca7cbbb5f234bb53fb8c7b2e8b99e19793b81636",
+  "url": "http://127.0.0.1:5003",
+  "method": "GET /health",
+  "request_count": 100,
+  "concurrency": 1,
+  "successful": 100,
+  "errors": 0,
+  "error_rate_percent": 0.0,
+  "throughput_requests_per_second": 131.55,
+  "p95_ms": 8.81,
+  "cpu_snapshot": "0.04%",
+  "memory_snapshot": "43.68MiB / 7.461GiB",
+  "elapsed_seconds": 0.76
+}

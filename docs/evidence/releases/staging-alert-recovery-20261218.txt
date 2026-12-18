@@ -1,0 +1,13 @@
+SoundGear staging recovery after threshold drill
+Environment: staging (http://localhost:5001)
+Health checks: 100 HTTP 200; 0 failed
+Smoke test: HTTP 200; status=ok; transaction=loan-return-roundtrip
+Fault simulation: disabled
+Alert: Normal (none)
+Alert window: last 100 requests (max 100)
+Requests in process window: 145
+5xx errors: 10
+Valid requests: 134
+Success rate: 92.41%
+Latency P95: 1.69 ms
+Data stale: False

@@ -7,6 +7,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $overlay = if ($Environment -eq 'staging') { 'compose.staging.yaml' } else { 'compose.production.yaml' }
 $project = "team6-$Environment"
+$port = if ($Environment -eq 'staging') { '5001' } else { '5000' }
+$env:HOST_PORT = $port
+$env:APP_ENV = $Environment
 $compose = @('compose', '--project-name', $project, '-f', 'compose.yaml', '-f', $overlay)
 $root = Split-Path -Parent $PSScriptRoot
 $backupDir = Join-Path $root 'backups'
@@ -37,10 +40,17 @@ $release = Invoke-RestMethod -Uri $(if ($Environment -eq 'staging') { 'http://12
 
 & docker @compose stop web
 if ($LASTEXITCODE -ne 0) { throw 'Could not stop the application before restore.' }
-$backupDirectory = Split-Path -Parent $source
-$backupName = Split-Path -Leaf $source
-& docker run --rm --mount "type=volume,source=$volume,target=/data" --mount "type=bind,source=$backupDirectory,target=/backup,readonly" --entrypoint python $image -m app.ops restore "/backup/$backupName" /data/loans.sqlite3
-if ($LASTEXITCODE -ne 0) { throw 'Restore or SQLite integrity check failed.' }
+$restoreContainer = (& docker create --mount "type=volume,source=$volume,target=/data" --entrypoint python $image -m app.ops restore /tmp/backup.sqlite3 /data/loans.sqlite3).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $restoreContainer) { throw 'Could not create the restore helper container.' }
+& docker cp $source "${restoreContainer}:/tmp/backup.sqlite3"
+if ($LASTEXITCODE -ne 0) {
+    & docker rm $restoreContainer | Out-Null
+    throw 'Could not copy the backup into the restore helper container.'
+}
+& docker start --attach $restoreContainer
+$restoreExitCode = $LASTEXITCODE
+& docker rm $restoreContainer | Out-Null
+if ($restoreExitCode -ne 0) { throw 'Restore or SQLite integrity check failed.' }
 $env:IMAGE_REF = $image
 $env:APP_VERSION = $release.version
 $env:APP_COMMIT = $release.commit

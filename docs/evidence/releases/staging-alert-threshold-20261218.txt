@@ -1,0 +1,12 @@
+SoundGear staging alert threshold drill
+Environment: staging (http://localhost:5001)
+Fault simulation toggle response: on=200, off=200
+Smoke requests: 10; HTTP 503: 10
+Alert: error rate above 5%
+Alert window: last 33 requests (max 100)
+Process window requests: 33
+5xx errors: 10
+Valid requests: 22
+Success rate: 66.67%
+Latency P95: 14 ms
+Data stale: False

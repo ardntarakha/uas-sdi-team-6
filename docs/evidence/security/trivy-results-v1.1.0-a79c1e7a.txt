@@ -1,0 +1,314 @@
+
+Report Summary
+
+┌──────────────────────────────────────────────────────────────────────────────────┬────────────┬─────────────────┬─────────┐
+│                                      Target                                      │    Type    │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ ghcr.io/ardntarakha/uas-sdi-team-6@sha256:8d9e5f7ecbb483e3e01f41461460b829cf00d- │   debian   │       60        │    -    │
+│ f23ac4715a151cdd78acc518cf8 (debian 13.8)                                        │            │                 │         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/blinker-1.9.0.dist-info/METADATA          │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/click-8.5.1.dist-info/METADATA            │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/flask-3.1.3.dist-info/METADATA            │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/gunicorn-23.0.0.dist-info/METADATA        │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/itsdangerous-2.2.0.dist-info/METADATA     │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/jinja2-3.1.6.dist-info/METADATA           │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/markupsafe-3.0.4.dist-info/METADATA       │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/packaging-26.4.dist-info/METADATA         │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/pip-25.0.1.dist-info/METADATA             │ python-pkg │        6        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/werkzeug-3.1.9.dist-info/METADATA         │ python-pkg │        0        │    -    │
+└──────────────────────────────────────────────────────────────────────────────────┴────────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+ghcr.io/ardntarakha/uas-sdi-team-6@sha256:8d9e5f7ecbb483e3e01f41461460b829cf00df23ac4715a151cdd78acc518cf8 (debian 13.8)
+========================================================================================================================
+Total: 60 (UNKNOWN: 0, LOW: 21, MEDIUM: 28, HIGH: 11, CRITICAL: 0)
+
+┌─────────────────────────┬─────────────────┬──────────┬────────┬───────────────────┬──────────────────────┬──────────────────────────────────────────────────────────────┐
+│         Library         │  Vulnerability  │ Severity │ Status │ Installed Version │    Fixed Version     │                            Title                             │
+├─────────────────────────┼─────────────────┼──────────┼────────┼───────────────────┼──────────────────────┼──────────────────────────────────────────────────────────────┤
+│ libc-bin                │ CVE-2026-136270 │ HIGH     │ fixed  │ 2.41-12+deb13u5   │ 2.41-12+deb13u6      │ glibc: Privilege escalation in AT_SECURE programs using      │
+│                         │                 │          │        │                   │                      │ OUTPUT_CHARSET environment variable                          │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-136270                  │
+│                         ├─────────────────┼──────────┤        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-115819 │ MEDIUM   │        │                   │                      │ glibc: glibc: Memory corruption via out-of-bounds write in   │
+│                         │                 │          │        │                   │                      │ wide scanf functions                                         │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-115819                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-121757 │          │        │                   │                      │ glibc: glibc: Denial of Service via out-of-bounds read in    │
+│                         │                 │          │        │                   │                      │ CP949 character conversion...                                │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-121757                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-121758 │          │        │                   │                      │ glibc: glibc: Denial of Service via out-of-bounds read in    │
+│                         │                 │          │        │                   │                      │ ISO-2022-CN-EXT decoder                                      │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-121758                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-124024 │          │        │                   │                      │ glibc: glibc: Denial of Service via buffer over-read during  │
+│                         │                 │          │        │                   │                      │ character conversion                                         │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-124024                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-84243  │          │        │                   │                      │ glibc: glibc: Arbitrary code execution via directory         │
+│                         │                 │          │        │                   │                      │ traversal in LANGUAGE environment variable...                │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-84243                   │
+│                         ├─────────────────┼──────────┤        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-100290 │ LOW      │        │                   │                      │ glibc: glibc: Denial of Service via memory allocation        │
+│                         │                 │          │        │                   │                      │ failure during regular expression...                         │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-100290                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-126765 │          │        │                   │                      │ glibc: glibc: Denial of Service via double free in glob      │
+│                         │                 │          │        │                   │                      │ functions                                                    │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-126765                  │
+├─────────────────────────┼─────────────────┼──────────┤        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│ libc6                   │ CVE-2026-136270 │ HIGH     │        │                   │                      │ glibc: Privilege escalation in AT_SECURE programs using      │
+│                         │                 │          │        │                   │                      │ OUTPUT_CHARSET environment variable                          │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-136270                  │
+│                         ├─────────────────┼──────────┤        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-115819 │ MEDIUM   │        │                   │                      │ glibc: glibc: Memory corruption via out-of-bounds write in   │
+│                         │                 │          │        │                   │                      │ wide scanf functions                                         │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-115819                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-121757 │          │        │                   │                      │ glibc: glibc: Denial of Service via out-of-bounds read in    │
+│                         │                 │          │        │                   │                      │ CP949 character conversion...                                │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-121757                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-121758 │          │        │                   │                      │ glibc: glibc: Denial of Service via out-of-bounds read in    │
+│                         │                 │          │        │                   │                      │ ISO-2022-CN-EXT decoder                                      │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-121758                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-124024 │          │        │                   │                      │ glibc: glibc: Denial of Service via buffer over-read during  │
+│                         │                 │          │        │                   │                      │ character conversion                                         │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-124024                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-84243  │          │        │                   │                      │ glibc: glibc: Arbitrary code execution via directory         │
+│                         │                 │          │        │                   │                      │ traversal in LANGUAGE environment variable...                │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-84243                   │
+│                         ├─────────────────┼──────────┤        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-100290 │ LOW      │        │                   │                      │ glibc: glibc: Denial of Service via memory allocation        │
+│                         │                 │          │        │                   │                      │ failure during regular expression...                         │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-100290                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-126765 │          │        │                   │                      │ glibc: glibc: Denial of Service via double free in glob      │
+│                         │                 │          │        │                   │                      │ functions                                                    │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-126765                  │
+├─────────────────────────┼─────────────────┼──────────┤        ├───────────────────┼──────────────────────┼──────────────────────────────────────────────────────────────┤
+│ libssl3t64              │ CVE-2026-107494 │ HIGH     │        │ 3.5.9-1~deb13u1   │ 3.5.10-1~deb13u1     │ openssl: OpenSSL: Denial of Service via unbounded QUIC frame │
+│                         │                 │          │        │                   │                      │ queueing                                                     │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-107494                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-124709 │          │        │                   │                      │ openssl: openssl: Denial of Service via memory leak in QUIC  │
+│                         │                 │          │        │                   │                      │ stream handling...                                           │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-124709                  │
+│                         ├─────────────────┼──────────┤        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-107496 │ MEDIUM   │        │                   │                      │ openssl: openssl: Denial of Service via crafted EC           │
+│                         │                 │          │        │                   │                      │ certificate in CMS encryption...                             │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-107496                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-121482 │          │        │                   │                      │ openssl: openssl: Denial of Service via crafted CMS or       │
+│                         │                 │          │        │                   │                      │ PKCS#7 SignedData message...                                 │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-121482                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-35190  │          │        │                   │                      │ openssl: openssl: Denial of Service via out-of-bounds read   │
+│                         │                 │          │        │                   │                      │ during TLS key-share processing...                           │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-35190                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-84786  │          │        │                   │                      │ openssl: OpenSSL: Denial of Service via NULL pointer         │
+│                         │                 │          │        │                   │                      │ dereference during DANE TLSA...                              │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-84786                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-95691  │          │        │                   │                      │ openssl: openssl: Denial of Service via overlapping QUIC     │
+│                         │                 │          │        │                   │                      │ CRYPTO frame processing                                      │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-95691                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-95692  │          │        │                   │                      │ openssl: OpenSSL: Denial of Service via out-of-bounds read   │
+│                         │                 │          │        │                   │                      │ in AES-GCM-SIV                                               │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-95692                   │
+│                         ├─────────────────┼──────────┤        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-107493 │ LOW      │        │                   │                      │ openssl: openssl: Denial of Service via malformed PEM data   │
+│                         │                 │          │        │                   │                      │ in PEM_X509_INFO_read_bio_ex                                 │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-107493                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-120666 │          │        │                   │                      │ openssl: openssl: Message forgery via improper processing of │
+│                         │                 │          │        │                   │                      │ additional authenticated data in...                          │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-120666                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-84785  │          │        │                   │                      │ openssl: OpenSSL: Denial of Service via unbounded            │
+│                         │                 │          │        │                   │                      │ out-of-order QUIC stream fragment buffering...               │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-84785                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-88822  │          │        │                   │                      │ openssl: openssl: Information disclosure via uninitialized   │
+│                         │                 │          │        │                   │                      │ memory in QUIC peer detection                                │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-88822                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-88823  │          │        │                   │                      │ openssl: OpenSSL: Message authentication bypass via          │
+│                         │                 │          │        │                   │                      │ zero-length AAD update                                       │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-88823                   │
+├─────────────────────────┼─────────────────┼──────────┤        ├───────────────────┼──────────────────────┼──────────────────────────────────────────────────────────────┤
+│ libzstd1                │ CVE-2026-124851 │ HIGH     │        │ 1.5.7+dfsg-1      │ 1.5.7+dfsg-1+deb13u1 │ zstd: Zstandard Information Disclosure via Uninitialized     │
+│                         │                 │          │        │                   │                      │ Buffer                                                       │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-124851                  │
+├─────────────────────────┼─────────────────┤          │        ├───────────────────┼──────────────────────┼──────────────────────────────────────────────────────────────┤
+│ login.defs              │ CVE-2026-150246 │          │        │ 1:4.17.4-2        │ 1:4.17.5-0+deb13u1   │ shadow-utils: shadow-utils: LPE via AccountsService and      │
+│                         │                 │          │        │                   │                      │ shadow-utils - Prefix symlink race to...                     │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-150246                  │
+│                         ├─────────────────┼──────────┤        │                   ├──────────────────────┼──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-135901 │ LOW      │        │                   │ 1:4.17.4-2+deb13u1   │ shadow-utils: shadow-utils: newgidmap and newuidmap          │
+│                         │                 │          │        │                   │                      │ improperly validate file descriptor location, allowing       │
+│                         │                 │          │        │                   │                      │ local...                                                     │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-135901                  │
+├─────────────────────────┼─────────────────┼──────────┤        ├───────────────────┼──────────────────────┼──────────────────────────────────────────────────────────────┤
+│ openssl                 │ CVE-2026-107494 │ HIGH     │        │ 3.5.9-1~deb13u1   │ 3.5.10-1~deb13u1     │ openssl: OpenSSL: Denial of Service via unbounded QUIC frame │
+│                         │                 │          │        │                   │                      │ queueing                                                     │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-107494                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-124709 │          │        │                   │                      │ openssl: openssl: Denial of Service via memory leak in QUIC  │
+│                         │                 │          │        │                   │                      │ stream handling...                                           │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-124709                  │
+│                         ├─────────────────┼──────────┤        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-107496 │ MEDIUM   │        │                   │                      │ openssl: openssl: Denial of Service via crafted EC           │
+│                         │                 │          │        │                   │                      │ certificate in CMS encryption...                             │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-107496                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-121482 │          │        │                   │                      │ openssl: openssl: Denial of Service via crafted CMS or       │
+│                         │                 │          │        │                   │                      │ PKCS#7 SignedData message...                                 │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-121482                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-35190  │          │        │                   │                      │ openssl: openssl: Denial of Service via out-of-bounds read   │
+│                         │                 │          │        │                   │                      │ during TLS key-share processing...                           │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-35190                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-84786  │          │        │                   │                      │ openssl: OpenSSL: Denial of Service via NULL pointer         │
+│                         │                 │          │        │                   │                      │ dereference during DANE TLSA...                              │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-84786                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-95691  │          │        │                   │                      │ openssl: openssl: Denial of Service via overlapping QUIC     │
+│                         │                 │          │        │                   │                      │ CRYPTO frame processing                                      │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-95691                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-95692  │          │        │                   │                      │ openssl: OpenSSL: Denial of Service via out-of-bounds read   │
+│                         │                 │          │        │                   │                      │ in AES-GCM-SIV                                               │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-95692                   │
+│                         ├─────────────────┼──────────┤        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-107493 │ LOW      │        │                   │                      │ openssl: openssl: Denial of Service via malformed PEM data   │
+│                         │                 │          │        │                   │                      │ in PEM_X509_INFO_read_bio_ex                                 │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-107493                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-120666 │          │        │                   │                      │ openssl: openssl: Message forgery via improper processing of │
+│                         │                 │          │        │                   │                      │ additional authenticated data in...                          │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-120666                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-84785  │          │        │                   │                      │ openssl: OpenSSL: Denial of Service via unbounded            │
+│                         │                 │          │        │                   │                      │ out-of-order QUIC stream fragment buffering...               │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-84785                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-88822  │          │        │                   │                      │ openssl: openssl: Information disclosure via uninitialized   │
+│                         │                 │          │        │                   │                      │ memory in QUIC peer detection                                │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-88822                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-88823  │          │        │                   │                      │ openssl: OpenSSL: Message authentication bypass via          │
+│                         │                 │          │        │                   │                      │ zero-length AAD update                                       │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-88823                   │
+├─────────────────────────┼─────────────────┼──────────┤        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│ openssl-provider-legacy │ CVE-2026-107494 │ HIGH     │        │                   │                      │ openssl: OpenSSL: Denial of Service via unbounded QUIC frame │
+│                         │                 │          │        │                   │                      │ queueing                                                     │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-107494                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-124709 │          │        │                   │                      │ openssl: openssl: Denial of Service via memory leak in QUIC  │
+│                         │                 │          │        │                   │                      │ stream handling...                                           │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-124709                  │
+│                         ├─────────────────┼──────────┤        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-107496 │ MEDIUM   │        │                   │                      │ openssl: openssl: Denial of Service via crafted EC           │
+│                         │                 │          │        │                   │                      │ certificate in CMS encryption...                             │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-107496                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-121482 │          │        │                   │                      │ openssl: openssl: Denial of Service via crafted CMS or       │
+│                         │                 │          │        │                   │                      │ PKCS#7 SignedData message...                                 │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-121482                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-35190  │          │        │                   │                      │ openssl: openssl: Denial of Service via out-of-bounds read   │
+│                         │                 │          │        │                   │                      │ during TLS key-share processing...                           │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-35190                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-84786  │          │        │                   │                      │ openssl: OpenSSL: Denial of Service via NULL pointer         │
+│                         │                 │          │        │                   │                      │ dereference during DANE TLSA...                              │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-84786                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-95691  │          │        │                   │                      │ openssl: openssl: Denial of Service via overlapping QUIC     │
+│                         │                 │          │        │                   │                      │ CRYPTO frame processing                                      │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-95691                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-95692  │          │        │                   │                      │ openssl: OpenSSL: Denial of Service via out-of-bounds read   │
+│                         │                 │          │        │                   │                      │ in AES-GCM-SIV                                               │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-95692                   │
+│                         ├─────────────────┼──────────┤        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-107493 │ LOW      │        │                   │                      │ openssl: openssl: Denial of Service via malformed PEM data   │
+│                         │                 │          │        │                   │                      │ in PEM_X509_INFO_read_bio_ex                                 │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-107493                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-120666 │          │        │                   │                      │ openssl: openssl: Message forgery via improper processing of │
+│                         │                 │          │        │                   │                      │ additional authenticated data in...                          │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-120666                  │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-84785  │          │        │                   │                      │ openssl: OpenSSL: Denial of Service via unbounded            │
+│                         │                 │          │        │                   │                      │ out-of-order QUIC stream fragment buffering...               │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-84785                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-88822  │          │        │                   │                      │ openssl: openssl: Information disclosure via uninitialized   │
+│                         │                 │          │        │                   │                      │ memory in QUIC peer detection                                │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-88822                   │
+│                         ├─────────────────┤          │        │                   │                      ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-88823  │          │        │                   │                      │ openssl: OpenSSL: Message authentication bypass via          │
+│                         │                 │          │        │                   │                      │ zero-length AAD update                                       │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-88823                   │
+├─────────────────────────┼─────────────────┼──────────┤        ├───────────────────┼──────────────────────┼──────────────────────────────────────────────────────────────┤
+│ passwd                  │ CVE-2026-150246 │ HIGH     │        │ 1:4.17.4-2        │ 1:4.17.5-0+deb13u1   │ shadow-utils: shadow-utils: LPE via AccountsService and      │
+│                         │                 │          │        │                   │                      │ shadow-utils - Prefix symlink race to...                     │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-150246                  │
+│                         ├─────────────────┼──────────┤        │                   ├──────────────────────┼──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-135901 │ LOW      │        │                   │ 1:4.17.4-2+deb13u1   │ shadow-utils: shadow-utils: newgidmap and newuidmap          │
+│                         │                 │          │        │                   │                      │ improperly validate file descriptor location, allowing       │
+│                         │                 │          │        │                   │                      │ local...                                                     │
+│                         │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-135901                  │
+└─────────────────────────┴─────────────────┴──────────┴────────┴───────────────────┴──────────────────────┴──────────────────────────────────────────────────────────────┘
+
+Python (python-pkg)
+===================
+Total: 6 (UNKNOWN: 0, LOW: 1, MEDIUM: 5, HIGH: 0, CRITICAL: 0)
+
+┌────────────────┬────────────────┬──────────┬────────┬───────────────────┬───────────────┬──────────────────────────────────────────────────────────────┐
+│    Library     │ Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │                            Title                             │
+├────────────────┼────────────────┼──────────┼────────┼───────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ pip (METADATA) │ CVE-2025-8869  │ MEDIUM   │ fixed  │ 25.0.1            │ 25.3          │ pip: pip missing checks on symbolic link extraction          │
+│                │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2025-8869                    │
+│                ├────────────────┤          │        │                   ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                │ CVE-2026-13346 │          │        │                   │ 26.2.0        │ pip: pip: Arbitrary file installation via malicious package  │
+│                │                │          │        │                   │               │ indexes                                                      │
+│                │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-13346                   │
+│                ├────────────────┤          │        │                   ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                │ CVE-2026-3219  │          │        │                   │ 26.1          │ pip: pip: Incorrect file installation due to improper        │
+│                │                │          │        │                   │               │ archive handling                                             │
+│                │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-3219                    │
+│                ├────────────────┤          │        │                   │               ├──────────────────────────────────────────────────────────────┤
+│                │ CVE-2026-6357  │          │        │                   │               │ pip: pip: Arbitrary code execution or information disclosure │
+│                │                │          │        │                   │               │ via malicious wheel package...                               │
+│                │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-6357                    │
+│                ├────────────────┤          │        │                   ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                │ CVE-2026-8643  │          │        │                   │ 26.1.2        │ python-pip: Path traversal via malicious entry point name in │
+│                │                │          │        │                   │               │ pip wheel installation...                                    │
+│                │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-8643                    │
+│                ├────────────────┼──────────┤        │                   ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                │ CVE-2026-1703  │ LOW      │        │                   │ 26.0          │ pip: pip: Information disclosure via path traversal when     │
+│                │                │          │        │                   │               │ installing crafted wheel archives...                         │
+│                │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-1703                    │
+└────────────────┴────────────────┴──────────┴────────┴───────────────────┴───────────────┴──────────────────────────────────────────────────────────────┘

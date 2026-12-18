@@ -1,57 +1,112 @@
-# Architecture and UAS acceptance map
+# Arsitektur SoundGear
 
-## Scope
-
-The simplified application has two business tables in a fresh database: `tools` and `loans`. Catalog entries are seeded. A loan records borrower, tool, quantity, borrow date, due date, and returned status/date. Returning a loan directly changes its status and restores available stock.
-
-The three core screens are Dashboard, Katalog Alat, and Peminjaman & Pengembalian. Login, registration, roles, account management, catalog CRUD, and the multi-step return-request process have been removed from the application. A small CSRF guard remains for browser POST forms; deployment health/smoke endpoints stay machine-accessible.
-
-Existing databases are not rebuilt or dropped. Legacy `users`, `return_requests`, `loans.user_id`, and their rows are left untouched but are no longer read or written by the simplified application. Fresh databases do not create those legacy tables/columns. The `/returns` URL redirects to the combined transaction screen for old links.
-
-## Runtime and deployment
-
-Flask serves the UI, business routes, and operations endpoints. SQLite is at `/data/loans.sqlite3` on a persistent named Docker volume. Staging and production demo use distinct Compose projects, ports, settings, and volumes. The image runs as a non-root user, drops Linux capabilities, and disallows privilege escalation.
+## Diagram 1. Arsitektur aplikasi dan deployment
 
 ```mermaid
-flowchart LR
-    Browser --> StageApp[Staging Flask]
-    Browser --> ProdApp[Production demo Flask]
-    StageApp --> StageDB[(Staging SQLite volume)]
-    ProdApp --> ProdDB[(Production SQLite volume)]
+flowchart TB
+    User[Pengguna] --> Browser[Browser]
+    Browser --> StageApp
+    Browser --> ProdApp
+    Browser --> LocalApp
+    Source[Source repository] --> LocalApp
+    GHCR[Image SoundGear di GHCR] --> StageApp
+    GHCR --> ProdApp
 
-    subgraph GitHub
-        PR[Pull request] --> Tests[Tests]
-        Tag[Release tag] --> Tests
-        Tests --> Build[Build, scan, SBOM]
-        Build --> GHCR[Image and digest]
+    subgraph LocalPreview[Preview lokal · port 5003]
+        LocalApp[Flask app dari source lokal]
+        LocalApp --> LocalDB[(SQLite<br/>/data/loans.sqlite3)]
+        LocalDB --- LocalVolume[(Volume preview lokal)]
     end
-    GHCR -->|digest| Staging[Staging deployment job]
-    Staging --> StageApp
-    Staging -->|approval, same digest| Production[Production demo job]
-    Production --> ProdApp
+
+    subgraph Stage[Staging · port 5001]
+        StageApp[Flask<br/>Dashboard · Katalog · Pinjam/Kembali<br/>CSRF · endpoint operasi · request ID · log/span]
+        StageApp --> StageDB[(SQLite<br/>/data/loans.sqlite3)]
+        StageDB --- StageVolume[(Volume staging persisten)]
+    end
+
+    subgraph Production[Production demo · port 5000]
+        ProdApp[Flask<br/>Dashboard · Katalog · Pinjam/Kembali<br/>CSRF · endpoint operasi · request ID · log/span]
+        ProdApp --> ProdDB[(SQLite<br/>/data/loans.sqlite3)]
+        ProdDB --- ProdVolume[(Volume production terpisah)]
+    end
+
+    classDef actor fill:#E7F3EC,stroke:#5B9B72,color:#183A2D
+    classDef service fill:#EAF1FB,stroke:#6B8FBE,color:#1D3557
+    classDef data fill:#FFF3D9,stroke:#C79B42,color:#503B12
+    class User,Browser actor
+    class Source,GHCR,LocalApp,StageApp,ProdApp service
+    class LocalDB,LocalVolume,StageDB,StageVolume,ProdDB,ProdVolume data
 ```
 
-## Operations and observability
+Keterangan: database baru memakai tabel `tools` dan `loans`. Peminjaman mengurangi stok tersedia; pengembalian mengubah status pinjaman dan memulihkan stok. Tidak ada login, role, atau CRUD katalog.
 
-- `/health` checks process health; `/ready` checks SQLite; `/version` returns version/commit; `/metrics` reports the in-memory request window.
-- JSON logs include timestamp, service, request ID, route, status, request duration, and SQLite spans linked to the request.
-- Metrics retain at most 1000 samples per process. Success rate counts responses below 400; 4xx are not service errors; 5xx are. P95 uses nearest-rank.
-- The alert uses the last at most 100 samples, requires at least 10, and fires above 5% 5xx. Metrics are stale if no sample exists or the newest sample is older than 60 seconds.
-- Fault injection is available only when `FAULT_INJECTION_ENABLED=true` (staging overlay) and is labeled in the UI.
-- Backup/restore, rollback, and benchmark are separate PowerShell procedures under `deploy/`.
+## Diagram 2. Pipeline CI/CD dan persetujuan production
 
-## Acceptance traceability
+```mermaid
+flowchart TB
+    PR[Pull request] --> Tests[Test suite]
+    Push[Push ke branch utama] --> Tests
+    Tag[Tag rilis v*] --> Tests
+    Tests -->|gagal| Stop[Build dan deployment berhenti]
+    Tests -->|sukses, push/tag| Build[Build image]
+    Build --> Scan[Trivy scan<br/>CycloneDX SBOM<br/>BuildKit provenance]
+    Scan --> Registry[GHCR<br/>image + digest immutable]
+    Registry --> Stage[Deploy staging]
+    Stage --> StageCheck[Readiness dan smoke]
+    StageCheck -->|sukses| Gate[GitHub Environment<br/>production-demo]
+    Gate -->|Required reviewer aten302 menyetujui| Prod[Deploy digest yang sama]
+    Prod --> ProdCheck[Readiness dan smoke]
+```
 
-| Requirement | Implementation | Evidence still needed |
-|---|---|---|
-| Seed catalog, loan, direct return, active-loan list | `/catalog`, `/loans`; SQLite seed and transaction routes | Demo transaction evidence on staging |
-| v1.0.0 and v1.1.0 | `/version`; local tag v1.0.0 exists | Release v1.1.0 only after approval; capture version/digest |
-| PR test gate and image build | `.github/workflows/release.yml` | GitHub run links and CI failure drill |
-| Same artifact in two environments | Workflow passes build digest to both deploy jobs | GHCR digest plus both environment responses |
-| Health, readiness, version, metrics | Flask endpoints and dashboard panel | Capture normal and fault-state evidence |
-| JSON logs and request correlation | Request middleware and traced SQLite connection | Capture logs during 503 diagnosis |
-| Rollback, backup/restore, persistence | PowerShell scripts and named volumes | Run each drill in staging and record before/after |
-| Performance and security | Benchmark script; Trivy, CycloneDX, BuildKit SBOM/provenance workflow | Actual matched benchmark JSON and scan artifacts |
-| Final report | `docs/final-report-template.md` | Complete with evidence, measured costs, contribution |
+Keterangan: run rilis 50260418735 sukses pada keempat job (test, build, deploy-staging, deploy-production-demo). Run 50223839811 adalah failure drill: job test gagal, build dan deployment dilewati.
 
-The latest local verification passed 18 tests, including direct return, stock rules, CSRF, fault metrics, and preservation of a legacy database schema. A current-source container smoke also passed earlier. GitHub runs, staging/production deployments, fault/recovery drills, and the before/after benchmark have not been performed here.
+## Diagram 3. Alur request dan observability
+
+```mermaid
+sequenceDiagram
+    participant B as Browser / client
+    participant A as Flask app
+    participant M as Metrics dan JSON log
+    participant D as SQLite volume
+    B->>A: HTTP request
+    A->>A: Buat atau teruskan X-Request-ID
+    A->>D: Query atau transaksi bisnis
+    D-->>A: Hasil + SQLite span
+    A->>M: Catat status, durasi, route, request ID
+    A-->>B: HTTP response + X-Request-ID
+    Note over A,M: /health, /ready, /version, /metrics
+    Note over A: Fault injection hanya tersedia di staging
+```
+
+## Diagram 4. Fault drill dan pemulihan
+
+```mermaid
+flowchart TB
+    On[Fault injection aktif di staging] --> Requests[Smoke request]
+    Requests -->|503 pada 10/10| Alert[Alert error rate > 5%]
+    Alert --> Off[Fault injection dimatikan]
+    Off --> Health[100/100 health check HTTP 200]
+    Health --> Smoke[Business smoke HTTP 200]
+    Smoke --> Normal[Dashboard kembali Normal]
+```
+
+## Diagram 5. Rollback, backup, dan restore
+
+```mermaid
+flowchart TD
+    Current[Staging v1.1.0] --> Rollback[Rollback ke digest known-good v1.0.0]
+    Rollback --> VerifyOld[Readiness, version, business smoke]
+    VerifyOld --> Forward[Deploy maju kembali ke digest v1.1.0]
+    Forward --> VerifyNew[Readiness, version, business smoke]
+
+    subgraph BackupRestore[Alur backup/restore SQLite staging]
+        Backup[PowerShell backup] --> Snapshot[Salin DB dari volume staging]
+        Snapshot --> Check[SQLite integrity_check]
+        Check --> Saved[Snapshot .sqlite3]
+        Saved --> Copy[Salin file ke helper container dengan docker cp]
+        Copy --> Restore[Restore ke volume staging]
+        Restore --> Verify[Restart app, /ready, halaman loans]
+    end
+```
+
+Keterangan: rollback dan forward deploy memakan 8,89 dan 7,46 detik sampai smoke lulus. Interval readiness gagal-ke-siap yang teramati adalah 1,89 detik (polling 100 ms). Rollback (versi image) dan restore (data) adalah dua prosedur berbeda.

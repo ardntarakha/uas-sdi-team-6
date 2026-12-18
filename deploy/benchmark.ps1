@@ -1,9 +1,10 @@
 param(
-    [string]$BaseUrl = 'http://127.0.0.1:8000',
+    [Parameter(Mandatory = $true)][string]$BaseUrl,
     [ValidatePattern('^/')][string]$EndpointPath = '/health',
     [int]$Count = 100,
     [string]$OutputFile,
-    [ValidateSet('local', 'staging', 'production')][string]$Environment = 'local'
+    [ValidateSet('local', 'staging', 'production')][string]$Environment = 'local',
+    [string]$ContainerName
 )
 
 $ErrorActionPreference = 'Stop'
@@ -15,12 +16,22 @@ if ($Environment -eq 'staging') {
 } elseif ($Environment -eq 'production') {
     $composeArgs += @('--project-name', 'team6-production', '-f', (Join-Path $repoRoot 'compose.yaml'), '-f', (Join-Path $repoRoot 'compose.production.yaml'))
 }
-$composeArgs += @('ps', '-q', 'web')
-$containerOutput = @(& docker @composeArgs)
-$dockerExitCode = $LASTEXITCODE
-$targetContainerId = ([string]($containerOutput | Select-Object -First 1)).Trim()
-if (($null -ne $dockerExitCode -and $dockerExitCode -ne 0) -or -not $targetContainerId) {
-    throw "Could not find the web container for the '$Environment' Compose environment."
+if ($ContainerName) {
+    $containerOutput = [string](& docker inspect --format '{{.State.Running}}|{{.Id}}' $ContainerName)
+    $dockerExitCode = $LASTEXITCODE
+    $containerParts = $containerOutput.Trim().Split('|', 2)
+    if (($null -ne $dockerExitCode -and $dockerExitCode -ne 0) -or $containerParts.Count -ne 2 -or $containerParts[0] -ne 'true') {
+        throw "Container '$ContainerName' was not found or is not running."
+    }
+    $targetContainerId = $containerParts[1]
+} else {
+    $composeArgs += @('ps', '-q', 'web')
+    $containerOutput = @(& docker @composeArgs)
+    $dockerExitCode = $LASTEXITCODE
+    $targetContainerId = ([string]($containerOutput | Select-Object -First 1)).Trim()
+    if (($null -ne $dockerExitCode -and $dockerExitCode -ne 0) -or -not $targetContainerId) {
+        throw "Could not find the web container for the '$Environment' Compose environment."
+    }
 }
 
 $release = Invoke-RestMethod -Uri "$BaseUrl/version" -TimeoutSec 5

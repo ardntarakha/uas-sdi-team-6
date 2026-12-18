@@ -1,0 +1,14 @@
+SoundGear benchmark - output from fresh 100-request run
+
+Benchmark v1.0.0 - local
+Timestamp UTC: 2026-12-18T15:19:47.0045815Z
+Commit: cafa73d64b6db493dacbc5730a062fee309ba0ab
+URL: http://127.0.0.1:5002
+Method: GET /health
+Requests: 100; concurrency: 1
+Successful: 100; errors: 0; error rate: 0%
+Throughput: 115.51 requests/second
+Latency P95: 11.79 ms
+CPU snapshot: 44.10%
+Memory snapshot: 42.54MiB / 7.461GiB
+Elapsed: 0.87 seconds

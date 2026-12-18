@@ -1,0 +1,9 @@
+HTTP/1.1 503 SERVICE UNAVAILABLE
+Server: gunicorn
+Date: Fri, 18 Dec 2026 14:43:39 GMT
+Connection: keep-alive
+Content-Type: application/json
+Content-Length: 97
+X-Request-ID: c1a8390c-4b8d-4289-b364-1d752aea80ef
+
+{"error":"Fault injection aktif di staging","request_id":"c1a8390c-4b8d-4289-b364-1d752aea80ef"}
