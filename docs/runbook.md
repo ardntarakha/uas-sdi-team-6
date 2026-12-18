@@ -1,69 +1,70 @@
-# Operations runbook
+# Operations Runbook
 
-All demonstrations and fault injection use synthetic data. Run fault injection and destructive restore drills only in staging or a disposable test copy.
+Gunakan data sintetis untuk seluruh demo. Fault injection dan restore yang mengubah record hanya dijalankan pada staging/disposable environment. Jangan menghapus volume database yang sudah ada.
 
-## Local start (PowerShell)
+## Menjalankan lokal (PowerShell)
 
 ```powershell
 Copy-Item .env.example .env
+# Ganti SECRET_KEY placeholder dengan nilai acak untuk lokal.
 docker compose up --build -d
+Invoke-RestMethod http://localhost:8000/health
 Invoke-RestMethod http://localhost:8000/ready
 Invoke-RestMethod http://localhost:8000/version
 ```
 
-The first start creates the SQLite schema and synthetic tool catalog. Docker Desktop must use Linux containers.
-
-## Deploying locally
-
-```powershell
-$env:IMAGE_REF = 'ghcr.io/OWNER/REPOSITORY@sha256:DIGEST'
-$env:APP_VERSION = 'v1.0.0'
-$env:APP_COMMIT = 'FULL_COMMIT_SHA'
-./deploy/deploy.ps1 -Environment staging -ImageRef $env:IMAGE_REF -Version $env:APP_VERSION -Commit $env:APP_COMMIT
-```
-
-Production demo uses the same command with `-Environment production`, only after approval and with the same image digest. The script uses recreate deployment and checks readiness, version/commit, and a loan-return business smoke transaction. Record measured interruption duration; do not claim zero downtime.
+Buka `http://localhost:8000`. SQLite berada di named volume. `docker compose down` mempertahankan volume; jangan gunakan `down -v` pada data yang ingin disimpan. Staging dan production demo menerima `FLASK_SECRET_KEY` dari GitHub Environment Secret. Untuk endpoint demo HTTP, `SESSION_COOKIE_SECURE=false`; set ke `true` bila dipasang di belakang HTTPS.
 
 ## CI failure drill
 
-On a short-lived branch, add a deliberately failing assertion, push, and confirm `test` fails and no image/deploy job runs. Remove the assertion, push the fix, and retain the failed workflow link plus evidence that production version did not change.
+Buat branch singkat, tambahkan assertion yang sengaja gagal, lalu buat/update pull request agar trigger `pull_request` berjalan. Pastikan job tes gagal dan build/deploy dilewati. Hapus assertion, kirim perbaikan, dan simpan link run gagal serta bukti versi production tidak berubah.
 
-## Controlled 503 and rollback drill
+## Simulasi 503, alert, dan rollback
 
-On staging, open `http://localhost:5001` and activate the labeled fault toggle. Send 10 invalid-form POSTs while the toggle is active (the fault is raised before form validation) so the 5% alert is visible in the rolling 100-request alert window. Confirm 503 and request IDs in the responses, JSON logs, and dashboard alert. Turn the fault off, send 100 successful `GET /health` requests, and confirm the rolling alert clears. Record detection time. Roll back using the known-good image digest and its matching version/commit:
+Pada staging (`http://localhost:5001`), buka Dashboard dan aktifkan tombol berlabel simulasi 503. Buka layar Peminjaman & Pengembalian dan kirim 10 POST peminjaman; fault aktif menghasilkan 503 sebelum validasi form. Pastikan request ID, JSON log, dan alert muncul di Dashboard. Matikan fault, kirim 100 request sukses ke `/health`, lalu pastikan alert bersih.
+
+Periksa log staging:
 
 ```powershell
-./deploy/rollback.ps1 -Environment staging -KnownGoodImageRef 'ghcr.io/OWNER/REPOSITORY@sha256:OLD_DIGEST' -Version 'v1.0.0' -Commit 'OLD_FULL_COMMIT_SHA'
+docker compose --project-name team6-staging -f compose.yaml -f compose.staging.yaml logs --tail 100 web
 ```
 
-Record action and verification times, check `/version`, `/ready`, and the transaction smoke. Write a short postmortem. Rollback is an image/configuration redeploy and does not restore SQLite data.
+Rollback ke image digest yang diketahui baik:
 
-## Backup and restore drill
+```powershell
+./deploy/rollback.ps1 -Environment staging -KnownGoodImageRef 'ghcr.io/OWNER/REPOSITORY@sha256:DIGEST' -Version 'v1.0.0' -Commit 'FULL_COMMIT_SHA'
+Invoke-RestMethod http://localhost:5001/ready
+Invoke-RestMethod http://localhost:5001/version
+```
 
-In staging, create one synthetic loan and record its ID and borrower. Back up after that record exists, so the backup can prove restoration:
+Catat waktu deteksi, tindakan, verifikasi, serta postmortem singkat. Rollback versi tidak memulihkan data SQLite.
+
+## Backup dan restore data
+
+Pada staging disposable, buat pinjaman sintetis dan catat ID-nya. Buat backup:
 
 ```powershell
 ./deploy/backup-restore.ps1 -Action backup -Environment staging
 ```
 
-On the disposable staging environment, delete only that recorded loan row. Do not run deletion against production demo. Replace `123` with the recorded numeric loan ID:
+Hapus hanya record uji yang dicatat tadi pada staging, jangan jalankan langkah ini pada production demo. Ganti `123` dengan ID record uji:
 
 ```powershell
 docker compose --project-name team6-staging -f compose.yaml -f compose.staging.yaml exec -T web python -c "import sqlite3; d=sqlite3.connect('/data/loans.sqlite3'); d.execute('DELETE FROM loans WHERE id=?',(123,)); d.commit(); print('deleted rows:', d.execute('SELECT changes()').fetchone()[0]); d.close()"
 ```
 
-Restore the backup:
+Restore backup dan periksa readiness serta record yang dipulihkan:
 
 ```powershell
 ./deploy/backup-restore.ps1 -Action restore -Environment staging -BackupFile '.\backups\staging-TIMESTAMP.sqlite3'
 Invoke-RestMethod http://localhost:5001/ready
 ```
 
-The restore script stops the app, checks the backup and restored SQLite integrity, writes into the same named volume, and starts the app. Confirm the removed record is present again and transaction screens work. This is separate from rollback.
+Restore script menghentikan service saat restore dan memeriksa integritas SQLite. Ini prosedur terpisah dari rollback image.
 
-## Container recreation/persistence drill
+## Persistensi setelah container dibuat ulang
 
-Create a loan in staging and note its ID/name. Redeploy the same known-good digest; the script recreates the container while preserving the named volume:
+Pada staging, buat pinjaman sintetis dan catat ID-nya. Deploy ulang digest yang sama tanpa menghapus volume:
 
 ```powershell
 $env:IMAGE_REF = 'ghcr.io/OWNER/REPOSITORY@sha256:DIGEST'
@@ -72,24 +73,24 @@ $env:APP_COMMIT = 'FULL_COMMIT_SHA'
 ./deploy/deploy.ps1 -Environment staging -ImageRef $env:IMAGE_REF -Version $env:APP_VERSION -Commit $env:APP_COMMIT
 ```
 
-Confirm the loan still appears. Do not add `-v`; removing volumes would invalidate the drill.
+Pastikan ID transaksi yang sama masih terlihat. Catat interruption selama strategi recreate.
 
-## Performance and cost evidence
+## Benchmark
 
-Run the same 100+ request serial load against baseline and improved versions on the same laptop and environment, with the same seed/database starting state. Save separate JSON files and record commit, version, request count, concurrency, throughput, error rate, P95, CPU/RAM snapshot, and elapsed time:
+Jalankan baseline dan versi perbaikan di mesin, environment, data awal, concurrency, dan request yang sama. Minimal 100 request untuk masing-masing versi:
 
 ```powershell
-./deploy/benchmark.ps1 -BaseUrl http://localhost:5001 -Count 100 -OutputFile .\baseline.json
-# deploy the v1.1.0 improvement, reset to the same test state, then run:
-./deploy/benchmark.ps1 -BaseUrl http://localhost:5001 -Count 100 -OutputFile .\after.json
+./deploy/benchmark.ps1 -BaseUrl http://localhost:5001 -Environment staging -Count 100 -OutputFile .\baseline.json
+# Setelah versi perbaikan tersedia dan data uji disamakan:
+./deploy/benchmark.ps1 -BaseUrl http://localhost:5001 -Environment staging -Count 100 -OutputFile .\after.json
 ```
 
-The script reports a Docker CPU/RAM snapshot when available. Note that it is a sample, not a time average. Record image size from `docker image inspect`, build duration from Actions, and actual storage footprint. For a local-only setup, report no extra VPS rental and state the laptop/resource requirements; do not invent measurements.
+JSON merekam throughput, error rate, P95, versi/commit, serta satu snapshot CPU/RAM container yang dipilih. Snapshot bukan nilai rata-rata. Catat juga durasi build, ukuran image, ukuran data, biaya aktual, dan spesifikasi laptop.
 
-## Release artifacts and evidence checklist
+## Checklist artefak rilis
 
-- Create Git tags `v1.0.0` and `v1.1.0`; `/version` must expose version and full commit.
-- Save links to PR/commit, workflow, GHCR image digest, staging and production version responses.
-- Keep Trivy output and image SBOM/provenance attestations with the run.
-- Capture pipeline-failure, fault/alert/rollback, restore, and persistent-volume drills, including before/after evidence and times.
-- Keep benchmark JSON, build time, image size, storage size, costs, and team contribution evidence.
+- Pertahankan tag `v1.0.0`; buat `v1.1.0` hanya untuk commit rilis yang telah disepakati.
+- Simpan URL workflow, image GHCR dan digest, versi/commit kedua environment.
+- Simpan Trivy report, CycloneDX SBOM, dan BuildKit provenance.
+- Simpan bukti CI failure, 503/alert/rollback, backup/restore, dan persistensi.
+- Simpan JSON benchmark, waktu build, ukuran image/data, biaya, serta bukti kontribusi tim.

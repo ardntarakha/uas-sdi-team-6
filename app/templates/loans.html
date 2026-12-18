@@ -1,8 +1,36 @@
 {% extends 'base.html' %}
-{% block title %}Peminjaman{% endblock %}{% block heading %}Catat peminjaman{% endblock %}
+{% block title %}Peminjaman & Pengembalian{% endblock %}
+{% block breadcrumb %}Peminjaman & Pengembalian{% endblock %}
+{% block heading %}Peminjaman &amp; Pengembalian{% endblock %}
+{% block page_description %}<p class="page-description">Catat peminjaman baru dan tandai alat yang sudah kembali.</p>{% endblock %}
 {% block content %}
-<div class="row g-4"><div class="col-lg-5"><section class="panel"><h2 class="h5">Form peminjaman</h2><p class="text-secondary small">Pilih alat dan jumlah yang masih tersedia.</p>
-{% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
-<form method="post" action="{{ url_for('main.create_loan') }}" class="vstack gap-3"><div><label class="form-label" for="borrower">Nama peminjam</label><input class="form-control" id="borrower" name="borrower_name" required minlength="2" maxlength="80" value="{{ request.form.get('borrower_name','') }}"></div><div><label class="form-label" for="tool">Alat</label><select class="form-select" id="tool" name="tool_id" required><option value="">Pilih alat</option>{% for tool in tools if tool.available > 0 %}<option value="{{ tool.id }}">{{ tool.name }} - tersedia {{ tool.available }}</option>{% endfor %}</select></div><div class="row"><div class="col"><label class="form-label" for="quantity">Jumlah</label><input class="form-control" id="quantity" name="quantity" type="number" min="1" value="1" required></div><div class="col"><label class="form-label" for="due">Rencana kembali</label><input class="form-control" id="due" name="due_at" type="date" min="{{ today }}" value="{{ today }}" required></div></div><button class="btn btn-success">Simpan peminjaman</button></form></section></div>
-<div class="col-lg-7"><section class="panel"><h2 class="h5">Sedang dipinjam</h2><div class="table-responsive"><table class="table"><thead><tr><th>Peminjam</th><th>Alat</th><th>Jumlah</th><th>Kembali sebelum</th></tr></thead><tbody>{% for loan in loans %}<tr><td>{{ loan.borrower_name }}</td><td>{{ loan.tool_name }}</td><td>{{ loan.quantity }}</td><td>{{ loan.due_at }}</td></tr>{% else %}<tr><td colspan="4" class="text-secondary">Belum ada peminjaman aktif.</td></tr>{% endfor %}</tbody></table></div><a href="{{ url_for('main.returns_page') }}" class="btn btn-sm btn-outline-success">Proses pengembalian</a></section></div></div>
+{% if created %}<div class="notice notice-success" role="status">Peminjaman berhasil dicatat.</div>{% endif %}
+{% if error %}<div class="notice notice-error" role="alert"><strong>Peminjaman belum tersimpan.</strong> {{ error }}</div>{% endif %}
+
+<section class="content-card simple-panel loan-entry" aria-labelledby="loan-form-title">
+  <div class="simple-panel-heading"><div><span class="section-overline">TRANSAKSI BARU</span><h2 id="loan-form-title">Catat peminjaman alat</h2></div></div>
+  <form method="post" action="{{ url_for('main.create_loan') }}" class="simple-loan-form loan-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nama peminjam<input class="form-control" name="borrower_name" value="{{ form_data.get('borrower_name', '') }}" minlength="2" maxlength="80" required autocomplete="name" placeholder="Nama lengkap"></label>
+    <label>Alat<select class="form-select" id="tool" name="tool_id" required><option value="">Pilih alat</option>{% for tool in tools if tool.available > 0 %}<option value="{{ tool.id }}" data-available="{{ tool.available }}" {% if form_data.get('tool_id')|string == tool.id|string %}selected{% endif %}>{{ tool.name }} · {{ tool.available }} tersedia</option>{% endfor %}</select></label>
+    <label>Jumlah unit<input class="form-control" id="quantity" name="quantity" type="number" min="1" value="{{ form_data.get('quantity', '1') }}" required></label>
+    <label>Rencana kembali<input class="form-control" name="due_at" type="date" min="{{ today }}" value="{{ form_data.get('due_at', today) }}" required></label>
+    <div class="form-hint" id="tool-availability">Pilih alat untuk melihat jumlah tersedia.</div>
+    <button class="green-button submit-loan" type="submit">Simpan peminjaman</button>
+  </form>
+</section>
+
+<section class="content-card simple-panel" id="active-loans" aria-labelledby="active-loans-title">
+  <div class="simple-panel-heading"><div><span class="section-overline">BELUM DIKEMBALIKAN</span><h2 id="active-loans-title">Alat yang sedang dipinjam</h2></div><span class="count-pill">{{ active_loans|length }} aktif</span></div>
+  {% if active_loans %}<div class="simple-table-wrap"><table class="simple-table"><thead><tr><th>Peminjam</th><th>Alat</th><th>Jumlah</th><th>Tanggal pinjam</th><th>Rencana kembali</th><th>Aksi</th></tr></thead><tbody>
+    {% for loan in active_loans %}<tr data-loan-id="{{ loan.id }}" data-loan-status="active"><td>{{ loan.borrower_name }}</td><td>{{ loan.tool_name }}</td><td>{{ loan.quantity }} unit</td><td>{{ loan.borrowed_at }}</td><td>{{ loan.due_at }}</td><td><form method="post" action="{{ url_for('main.return_loan', loan_id=loan.id) }}" data-confirm="Tandai {{ loan.tool_name }} milik {{ loan.borrower_name }} sudah dikembalikan?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="return-button" type="submit">Tandai kembali</button></form></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="simple-empty">Tidak ada alat yang sedang dipinjam.</p>{% endif %}
+</section>
+
+<section class="content-card simple-panel" id="loan-history" aria-labelledby="loan-history-title">
+  <div class="simple-panel-heading"><div><span class="section-overline">RIWAYAT</span><h2 id="loan-history-title">Transaksi selesai</h2></div><span class="count-pill">{{ history_loans|length }} selesai</span></div>
+  {% if history_loans %}<div class="simple-table-wrap"><table class="simple-table"><thead><tr><th>Peminjam</th><th>Alat</th><th>Jumlah</th><th>Tanggal pinjam</th><th>Tanggal kembali</th><th>Status</th></tr></thead><tbody>
+    {% for loan in history_loans %}<tr data-loan-id="{{ loan.id }}" data-loan-status="returned"><td>{{ loan.borrower_name }}</td><td>{{ loan.tool_name }}</td><td>{{ loan.quantity }} unit</td><td>{{ loan.borrowed_at }}</td><td>{{ loan.returned_at or '—' }}</td><td><span class="loan-history-badge is-returned">Dikembalikan</span></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="simple-empty">Riwayat pengembalian akan tampil di sini.</p>{% endif %}
+</section>
 {% endblock %}

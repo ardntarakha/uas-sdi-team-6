@@ -7,6 +7,28 @@ from pathlib import Path
 from flask import current_app, g
 
 
+DEMO_TOOLS = [
+    ("Gitar Akustik", "Senar", 4),
+    ("Gitar Elektrik", "Senar", 3),
+    ("Bass Elektrik", "Senar", 2),
+    ("Keyboard Digital", "Keyboard", 3),
+    ("Drum Set", "Perkusi", 2),
+    ("Biola", "Senar", 3),
+    ("Ukulele", "Senar", 5),
+    ("Cajon", "Perkusi", 4),
+    ("Saxophone Alto", "Tiup", 2),
+    ("Trumpet", "Tiup", 2),
+]
+
+LEGACY_DEMO_TOOLS = [
+    ("Bor listrik", "Perkakas", 4),
+    ("Multimeter digital", "Elektronik", 6),
+    ("Tang kombinasi", "Perkakas", 8),
+    ("Proyektor mini", "Presentasi", 2),
+    ("Kabel ekstensi 10 m", "Kelistrikan", 5),
+]
+
+
 class TracedConnection(sqlite3.Connection):
     def execute(self, sql, parameters=(), /):
         started = time.perf_counter()
@@ -69,15 +91,19 @@ def init_db():
         CREATE INDEX IF NOT EXISTS idx_loans_tool_status ON loans(tool_id, status);
         """
     )
-    if db.execute("SELECT COUNT(*) FROM tools").fetchone()[0] == 0:
+    # Existing databases may contain legacy account/return-request objects
+    # and loans.user_id. Leave those objects untouched for compatibility.
+    seeded_tools = [tuple(row) for row in db.execute(
+        "SELECT name, category, total_quantity FROM tools ORDER BY id"
+    ).fetchall()]
+    active_or_historical_loans = db.execute("SELECT COUNT(*) FROM loans").fetchone()[0]
+    # Replace only the untouched original demo inventory. Never rewrite tools
+    # after a loan exists or when a user has customized the catalog.
+    if not seeded_tools or (seeded_tools == LEGACY_DEMO_TOOLS and active_or_historical_loans == 0):
+        if seeded_tools:
+            db.execute("DELETE FROM tools")
         db.executemany(
             "INSERT INTO tools (name, category, total_quantity) VALUES (?, ?, ?)",
-            [
-                ("Bor listrik", "Perkakas", 4),
-                ("Multimeter digital", "Elektronik", 6),
-                ("Tang kombinasi", "Perkakas", 8),
-                ("Proyektor mini", "Presentasi", 2),
-                ("Kabel ekstensi 10 m", "Kelistrikan", 5),
-            ],
+            DEMO_TOOLS,
         )
     db.commit()

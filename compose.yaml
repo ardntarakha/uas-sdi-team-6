@@ -6,6 +6,8 @@ services:
       APP_ENV: ${APP_ENV:-development}
       APP_VERSION: ${APP_VERSION:-0.1.0-dev}
       APP_COMMIT: ${APP_COMMIT:-working-tree}
+      SECRET_KEY: ${SECRET_KEY:-local-development-secret-change-before-deploy}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       DATABASE_PATH: /data/loans.sqlite3
       FAULT_INJECTION_ENABLED: ${FAULT_INJECTION_ENABLED:-false}
     ports:

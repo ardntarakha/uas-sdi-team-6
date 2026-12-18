@@ -1,8 +1,32 @@
 {% extends 'base.html' %}
-{% block title %}Katalog{% endblock %}{% block heading %}Katalog alat & ringkasan{% endblock %}
+{% block title %}Katalog Alat{% endblock %}
+{% block breadcrumb %}Katalog Alat{% endblock %}
+{% block heading %}Katalog Alat{% endblock %}
+{% block page_description %}<p class="page-description">Pilih alat yang tersedia untuk melihat detail peminjaman.</p>{% endblock %}
 {% block content %}
-<div class="row g-3 mb-4"><div class="col-md-4"><div class="summary-card"><div class="text-secondary">Jenis alat</div><div class="display-6 fw-semibold">{{ tools|length }}</div></div></div><div class="col-md-4"><div class="summary-card"><div class="text-secondary">Pinjaman aktif</div><div class="display-6 fw-semibold">{{ active_count }}</div></div></div><div class="col-md-4"><div class="summary-card"><div class="text-secondary">Status layanan</div><div class="display-6 fw-semibold text-success">Siap</div></div></div></div>
-<section class="panel"><div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3"><div><h2 class="h5 mb-1">Daftar alat</h2><p class="text-secondary small mb-0">Katalog seed sintetis. Ketersediaan dihitung dari peminjaman aktif.</p></div><div class="d-flex gap-2"><form method="get" action="{{ url_for('main.inventory') }}" class="d-flex gap-2"><select class="form-select" name="category" aria-label="Filter kategori"><option value="">Semua kategori</option>{% for category in categories %}<option value="{{ category }}" {{ 'selected' if category == selected_category else '' }}>{{ category }}</option>{% endfor %}</select><button class="btn btn-outline-secondary">Filter</button></form><a class="btn btn-success" href="{{ url_for('main.loans_page') }}">Catat peminjaman</a></div></div>
-<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Nama alat</th><th>Kategori</th><th>Total</th><th>Tersedia</th><th></th></tr></thead><tbody>{% for tool in tools %}<tr><td class="fw-semibold">{{ tool.name }}</td><td>{{ tool.category }}</td><td>{{ tool.total_quantity }}</td><td><span class="badge {{ 'text-bg-success' if tool.available else 'text-bg-secondary' }}">{{ tool.available }}</span></td><td class="text-end">{% if tool.available %}<a class="btn btn-sm btn-outline-success" href="{{ url_for('main.loans_page') }}">Pinjam</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>
-<section class="panel mt-4"><div class="d-flex justify-content-between"><div><h2 class="h6 mb-1">Monitoring aplikasi</h2><div id="metrics-window" class="small text-secondary">Memuat metrik…</div></div><span id="metrics-alert" class="badge text-bg-success">Normal</span></div><div class="row g-3 mt-1"><div class="col-6 col-lg-3"><div class="metric"><span>Request valid</span><strong id="metric-valid">—</strong></div></div><div class="col-6 col-lg-3"><div class="metric"><span>Error layanan</span><strong id="metric-errors">—</strong></div></div><div class="col-6 col-lg-3"><div class="metric"><span>Success rate</span><strong id="metric-success">—</strong></div></div><div class="col-6 col-lg-3"><div class="metric"><span>P95</span><strong id="metric-p95">—</strong></div></div></div></section>
+<section class="catalog-summary" aria-label="Ringkasan stok" data-total-units="{{ total_units }}" data-available-units="{{ available_count }}" data-borrowed-units="{{ borrowed_count }}">
+  <div><strong>{{ tool_count }} jenis alat</strong><small>{{ total_units }} unit terdaftar</small></div>
+  <div><strong>{{ available_count }}</strong><small>Unit tersedia</small></div>
+  <div><strong>{{ borrowed_count }}</strong><small>Unit sedang dipinjam</small></div>
+</section>
+
+<form class="catalog-toolbar" method="get" action="{{ url_for('main.inventory') }}" role="search">
+  <label class="catalog-search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ search_query }}" placeholder="Cari nama alat…" autocomplete="off" aria-label="Cari nama alat"><button class="search-clear" type="button" aria-label="Hapus pencarian" {% if not search_query %}hidden{% endif %}>×</button></label>
+  <label class="catalog-category"><span class="sr-only">Kategori</span><select name="category" aria-label="Filter kategori"><option value="">Semua kategori</option>{% for category in categories %}<option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select></label>
+  <button class="catalog-filter-button" type="submit">Terapkan</button>
+  <a class="catalog-reset-button" href="{{ url_for('main.inventory') }}">Reset</a>
+</form>
+
+{% if search_query or selected_category %}<p class="filter-summary">{{ result_count }} hasil{% if search_query %} untuk “{{ search_query }}”{% endif %}{% if selected_category %} · kategori {{ selected_category }}{% endif %}</p>{% endif %}
+
+{% if tools %}
+<section class="simple-tool-grid" aria-label="Daftar alat">
+  {% for tool in tools %}<article class="product-card" data-product-name="{{ tool.name }}" data-product-category="{{ tool.category }}">
+    <div class="product-media">{% if tool_images.get(tool.name) %}<img src="{{ url_for('static', filename=tool_images[tool.name]) }}" alt="Foto {{ tool.name }}" loading="lazy">{% else %}<span class="product-no-image">Alat</span>{% endif %}<span class="product-status {{ 'is-empty' if tool.available <= 0 else ('is-limited' if tool.total_quantity and tool.available / tool.total_quantity <= 0.25 else '') }}">{{ 'Habis' if tool.available <= 0 else ('Terbatas' if tool.total_quantity and tool.available / tool.total_quantity <= 0.25 else 'Tersedia') }}</span></div>
+    <div class="product-info"><span class="product-category">{{ tool.category }}</span><h2>{{ tool.name }}</h2><p class="product-stock">{{ tool.available }} dari {{ tool.total_quantity }} unit tersedia</p><a class="product-loan-button {{ 'is-disabled' if tool.available <= 0 else '' }}" href="{{ url_for('main.loans_page', tool_id=tool.id) }}" {% if tool.available <= 0 %}aria-disabled="true" tabindex="-1"{% endif %}>{{ 'Pinjam alat' if tool.available > 0 else 'Stok habis' }} <span aria-hidden="true">→</span></a></div>
+  </article>{% endfor %}
+</section>
+{% else %}<section class="content-card catalog-empty"><h2>Alat tidak ditemukan</h2><p>Coba kata kunci atau kategori lain.</p><a class="outline-button" href="{{ url_for('main.inventory') }}">Tampilkan semua alat</a></section>{% endif %}
+
+{% if total_pages > 1 %}<nav class="catalog-pagination" aria-label="Halaman katalog"><p>Menampilkan {{ page_start }}–{{ page_end }} dari {{ result_count }} alat</p><div class="pagination-controls">{% if page > 1 %}<a class="pagination-button" href="{{ url_for('main.inventory', q=search_query or none, category=selected_category or none, page=page-1) }}">Sebelumnya</a>{% endif %}{% for number in page_numbers %}<a class="pagination-button {{ 'is-current' if number == page else '' }}" href="{{ url_for('main.inventory', q=search_query or none, category=selected_category or none, page=number) }}">{{ number }}</a>{% endfor %}{% if page < total_pages %}<a class="pagination-button" href="{{ url_for('main.inventory', q=search_query or none, category=selected_category or none, page=page+1) }}">Berikutnya</a>{% endif %}</div></nav>{% endif %}
 {% endblock %}

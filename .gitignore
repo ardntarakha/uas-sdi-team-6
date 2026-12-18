@@ -10,3 +10,4 @@ backups/
 *.db
 .data/
 *.log
+.audit-run/

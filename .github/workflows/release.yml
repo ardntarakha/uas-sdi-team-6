@@ -109,6 +109,9 @@ jobs:
     needs: build
     runs-on: [self-hosted, windows, sdi-team6]
     environment: staging
+    env:
+      SECRET_KEY: ${{ secrets.FLASK_SECRET_KEY }}
+      SESSION_COOKIE_SECURE: 'false'
     permissions:
       contents: read
       packages: read
@@ -133,6 +136,9 @@ jobs:
     needs: [build, deploy-staging]
     runs-on: [self-hosted, windows, sdi-team6]
     environment: production-demo
+    env:
+      SECRET_KEY: ${{ secrets.FLASK_SECRET_KEY }}
+      SESSION_COOKIE_SECURE: 'false'
     permissions:
       contents: read
       packages: read

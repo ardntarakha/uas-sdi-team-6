@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+{% block heading %}Dashboard peminjaman{% endblock %}
+{% block page_description %}<p class="page-description">Ringkasan ketersediaan alat dan transaksi peminjaman.</p>{% endblock %}
+{% block content %}
+<section class="simple-hero">
+  <div><span class="simple-kicker">SISTEM PEMINJAMAN ALAT</span><h2>Kelola alat dengan mudah</h2><p>Lihat stok, catat peminjaman, dan tandai pengembalian dari satu tempat.</p><div class="simple-actions"><a class="green-button" href="{{ url_for('main.inventory') }}">Lihat katalog</a><a class="outline-button" href="{{ url_for('main.loans_page') }}">Catat peminjaman</a></div></div>
+  <div class="hero-mark" aria-hidden="true">✓</div>
+</section>
+
+<section class="simple-stat-grid" aria-label="Ringkasan alat dan transaksi" data-total-types="{{ total_types }}" data-total-stock="{{ total_units }}" data-active-loans="{{ active_count }}" data-returned-loans="{{ returned_count }}">
+  <article class="simple-stat"><span>Total jenis alat</span><strong>{{ total_types }}</strong><small>Di katalog</small></article>
+  <article class="simple-stat"><span>Unit tersedia</span><strong>{{ available_units }}</strong><small>Dari {{ total_units }} unit</small></article>
+  <article class="simple-stat"><span>Sedang dipinjam</span><strong>{{ active_count }}</strong><small>Transaksi aktif</small></article>
+  <article class="simple-stat"><span>Sudah dikembalikan</span><strong>{{ returned_count }}</strong><small>Transaksi selesai</small></article>
+</section>
+
+<section class="content-card simple-panel" aria-labelledby="active-loans-heading">
+  <div class="simple-panel-heading"><div><span class="section-overline">PEMINJAMAN BERJALAN</span><h2 id="active-loans-heading">Alat yang sedang dipinjam</h2></div><a class="text-link" href="{{ url_for('main.loans_page') }}">Semua transaksi →</a></div>
+  {% if active_loans %}
+  <div class="simple-loan-list">
+    {% for loan in active_loans %}<article class="simple-loan-item"><div class="simple-loan-icon" aria-hidden="true">↗</div><div class="simple-loan-detail"><strong>{{ loan.tool_name }}</strong><span>{{ loan.borrower_name }} · {{ loan.quantity }} unit</span></div><span class="simple-due">Kembali {{ loan.due_at }}</span></article>{% endfor %}
+  </div>
+  {% else %}<p class="simple-empty">Belum ada alat yang dipinjam.</p>{% endif %}
+</section>
+
+<section class="content-card simple-panel monitoring-card" aria-labelledby="monitoring-title">
+  <div class="simple-panel-heading"><div><span class="section-overline">OBSERVABILITAS</span><h2 id="monitoring-title">Kesehatan aplikasi</h2></div><span id="metrics-alert" class="monitor-status" role="status"><span class="monitor-dot"></span><span id="metrics-state-label">Memuat…</span></span></div>
+  <p id="metrics-window" class="metrics-caption" aria-live="polite">Memuat metrik aplikasi…</p>
+  <div class="simple-metric-grid"><div><span>Request valid</span><strong id="metric-valid">—</strong></div><div><span>Error layanan</span><strong id="metric-errors">—</strong></div><div><span>Success rate</span><strong id="metric-success">—</strong></div><div><span>Latency P95</span><strong id="metric-p95">—</strong></div></div>
+</section>
+{% endblock %}
