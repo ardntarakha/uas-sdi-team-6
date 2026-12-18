@@ -2,7 +2,7 @@
 {% block title %}Katalog Alat{% endblock %}
 {% block breadcrumb %}Katalog Alat{% endblock %}
 {% block heading %}Katalog Alat{% endblock %}
-{% block page_description %}<p class="page-description">Pilih alat yang tersedia untuk melihat detail peminjaman.</p>{% endblock %}
+{% block page_description %}<p class="page-description">Pilih kategori atau status stok untuk menyaring katalog. Buka kartu alat untuk membaca deskripsi.</p>{% endblock %}
 {% block content %}
 <section class="catalog-summary" aria-label="Ringkasan stok" data-total-units="{{ total_units }}" data-available-units="{{ available_count }}" data-borrowed-units="{{ borrowed_count }}">
   <div><strong>{{ tool_count }} jenis alat</strong><small>{{ total_units }} unit terdaftar</small></div>
@@ -22,10 +22,26 @@
 
 {% if tools %}
 <section class="simple-tool-grid" aria-label="Daftar alat">
-  {% for tool in tools %}<article class="product-card" data-product-name="{{ tool.name }}" data-product-category="{{ tool.category }}">
-    <div class="product-media">{% if tool_images.get(tool.name) %}<img src="{{ url_for('static', filename=tool_images[tool.name]) }}" alt="Foto {{ tool.name }}" loading="lazy">{% else %}<span class="product-no-image">Alat</span>{% endif %}<span class="product-status {{ 'is-empty' if tool.available <= 0 else ('is-limited' if tool.total_quantity and tool.available / tool.total_quantity <= 0.25 else '') }}">{{ 'Habis' if tool.available <= 0 else ('Terbatas' if tool.total_quantity and tool.available / tool.total_quantity <= 0.25 else 'Tersedia') }}</span></div>
-    <div class="product-info"><span class="product-category">{{ tool.category }}</span><h2>{{ tool.name }}</h2><p class="product-stock">{{ tool.available }} dari {{ tool.total_quantity }} unit tersedia</p><a class="product-loan-button {{ 'is-disabled' if tool.available <= 0 else '' }}" href="{{ url_for('main.loans_page', tool_id=tool.id) }}" {% if tool.available <= 0 %}aria-disabled="true" tabindex="-1"{% endif %}>{{ 'Pinjam alat' if tool.available > 0 else 'Stok habis' }} <span aria-hidden="true">→</span></a></div>
-  </article>{% endfor %}
+  {% for tool in tools %}
+  <details class="product-card" data-product-name="{{ tool.name }}" data-product-category="{{ tool.category }}">
+    <summary class="product-card-summary" aria-label="Lihat deskripsi {{ tool.name }}">
+      <div class="product-media">
+        {% if tool_images.get(tool.name) %}<img src="{{ url_for('static', filename=tool_images[tool.name]) }}" alt="Foto {{ tool.name }}" loading="lazy">{% else %}<span class="product-no-image">Alat musik</span>{% endif %}
+        <span class="product-status {{ 'is-empty' if tool.available <= 0 else ('is-limited' if tool.total_quantity and tool.available / tool.total_quantity <= 0.25 else '') }}">{{ 'Habis' if tool.available <= 0 else ('Terbatas' if tool.total_quantity and tool.available / tool.total_quantity <= 0.25 else 'Tersedia') }}</span>
+      </div>
+      <div class="product-info">
+        <span class="product-category">{{ tool.category }}</span>
+        <h2>{{ tool.name }}</h2>
+        <p class="product-stock">{{ tool.available }} dari {{ tool.total_quantity }} unit tersedia</p>
+        <span class="product-detail-hint">Klik untuk deskripsi <span aria-hidden="true">⌄</span></span>
+      </div>
+    </summary>
+    <div class="product-detail">
+      <p>{{ tool_descriptions.get(tool.name, 'Informasi alat musik belum tersedia.') }}</p>
+      <a class="product-loan-button {{ 'is-disabled' if tool.available <= 0 else '' }}" href="{{ url_for('main.loans_page', tool_id=tool.id) }}" {% if tool.available <= 0 %}aria-disabled="true" tabindex="-1"{% endif %}>{{ 'Pinjam alat' if tool.available > 0 else 'Stok habis' }} <span aria-hidden="true">→</span></a>
+    </div>
+  </details>
+  {% endfor %}
 </section>
 {% else %}<section class="content-card catalog-empty"><h2>Alat tidak ditemukan</h2><p>Coba kata kunci atau kategori lain.</p><a class="outline-button" href="{{ url_for('main.inventory') }}">Tampilkan semua alat</a></section>{% endif %}
 

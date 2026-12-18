@@ -19,6 +19,14 @@ def test_catalog_search_and_category_filter(client):
     assert response.status_code == 200
     assert b"Gitar Akustik" in response.data
     assert b"Keyboard Digital" not in response.data
+    assert b"data-product-category=\"Keyboard\"" not in response.data
+    assert b"Bass Elektrik" not in response.data
+
+    keyboard = client.get("/catalog?category=Keyboard")
+    assert keyboard.status_code == 200
+    assert b"Keyboard Digital" in keyboard.data
+    assert b"Gitar Akustik" not in keyboard.data
+    assert keyboard.data.count(b'class="product-card"') == 1
 
 
 def test_catalog_availability_filter_shows_normal_stock_items(client):
@@ -61,6 +69,15 @@ def test_catalog_invalid_availability_filter_is_safe(client):
     all_items = client.get("/catalog")
     assert invalid.status_code == 200
     assert invalid.data.count(b'class="product-card"') == all_items.data.count(b'class="product-card"')
+
+
+def test_catalog_card_expands_with_instrument_description(client):
+    response = client.get("/catalog?q=Bass")
+    assert response.status_code == 200
+    assert b"<details class=\"product-card\"" in response.data
+    assert b"Bass Elektrik" in response.data
+    assert b"memainkan nada rendah" in response.data
+    assert b"Klik untuk deskripsi" in response.data
 
 
 def test_catalog_empty_state_and_pagination(client, app):

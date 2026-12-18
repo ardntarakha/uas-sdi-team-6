@@ -490,3 +490,12 @@ body { background: var(--canvas); color: var(--ink); }
   .catalog-summary > div + div { border-color: #344038; }
   .simple-due { color: #a2aea5; }
 }
+
+.product-card-summary { display: block; cursor: pointer; list-style: none; }
+.product-card-summary::-webkit-details-marker { display: none; }
+.product-card-summary:focus-visible { outline: 2px solid #1ed760; outline-offset: 4px; border-radius: 8px; }
+.product-card[open] { border-color: #467850; box-shadow: 0 12px 28px rgb(0 0 0 / 24%); }
+.product-detail { padding: 12px 17px 17px; border-top: 1px solid #2b382e; }
+.product-detail p { margin: 0 0 13px; color: #bdc9bf; font-size: 12px; line-height: 1.65; }
+.product-detail-hint { margin-top: 9px; display: inline-flex; align-items: center; gap: 5px; color: #75df94; font-size: 11px; font-weight: 650; }
+.product-card[open] .product-detail-hint span { transform: rotate(180deg); }

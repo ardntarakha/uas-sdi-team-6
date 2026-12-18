@@ -35,6 +35,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchForm = document.querySelector('.catalog-toolbar');
   const searchInput = searchForm?.querySelector('input[name="q"]');
   const clearSearch = searchForm?.querySelector('.search-clear');
+  searchForm?.querySelectorAll('select[name="category"], select[name="availability"]').forEach((select) => {
+    select.addEventListener('change', () => searchForm.requestSubmit());
+  });
   clearSearch?.addEventListener('click', () => {
     if (searchInput) searchInput.value = '';
     searchForm?.requestSubmit();

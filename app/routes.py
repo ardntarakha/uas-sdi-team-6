@@ -9,7 +9,7 @@ from datetime import date, datetime, timezone
 
 from flask import Blueprint, current_app, flash, g, jsonify, redirect, render_template, request, url_for
 
-from .catalog import TOOL_IMAGES
+from .catalog import TOOL_DESCRIPTIONS, TOOL_IMAGES
 from .db import get_db
 from .security import csrf_token
 
@@ -27,6 +27,7 @@ def inject_template_state():
         "fault_active": current_app.extensions.get("fault_active", False),
         "system_online": system_online,
         "tool_images": TOOL_IMAGES,
+        "tool_descriptions": TOOL_DESCRIPTIONS,
     }
 
 
