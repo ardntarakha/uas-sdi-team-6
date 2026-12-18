@@ -5,8 +5,13 @@
 {% block page_description %}<p class="page-description">Ringkasan ketersediaan alat dan transaksi peminjaman.</p>{% endblock %}
 {% block content %}
 <section class="simple-hero">
-  <div><span class="simple-kicker">SISTEM PEMINJAMAN ALAT</span><h2>Kelola alat dengan mudah</h2><p>Lihat stok, catat peminjaman, dan tandai pengembalian dari satu tempat.</p><div class="simple-actions"><a class="green-button" href="{{ url_for('main.inventory') }}">Lihat katalog</a><a class="outline-button" href="{{ url_for('main.loans_page') }}">Catat peminjaman</a></div></div>
-  <div class="hero-mark" aria-hidden="true">✓</div>
+  <div class="simple-hero-copy"><span class="simple-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>RUANG ALAT · SISTEM PEMINJAMAN</span><h2>Peralatan siap,<br><em>aktivitas lancar.</em></h2><p>Satu tempat untuk mengecek stok, mencatat pinjaman, dan memastikan alat kembali tepat waktu.</p><div class="simple-actions"><a class="green-button" href="{{ url_for('main.inventory') }}">Jelajahi katalog <span aria-hidden="true">↗</span></a><a class="outline-button" href="{{ url_for('main.loans_page') }}">Buat peminjaman</a></div></div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="hero-art-top"><span>INVENTARIS</span><span class="hero-art-index">KOLEKSI · 06</span></div>
+    <svg class="hero-art-illustration" viewBox="0 0 250 170" fill="none"><path d="M49 59h152a9 9 0 0 1 9 9v78H40V68a9 9 0 0 1 9-9Z"/><path d="M91 59V45a8 8 0 0 1 8-8h52a8 8 0 0 1 8 8v14M40 87h170M58 104h38v24H58zM113 104h14m-14 12h14m19-12h25v24h-25z"/><circle cx="71" cy="72" r="3"/><circle cx="83" cy="72" r="3"/><circle cx="95" cy="72" r="3"/><path d="M184 100v32m-8-8 8 8 8-8"/></svg>
+    <div class="hero-art-bottom"><strong>{{ total_types }}</strong><span>jenis alat<br>tercatat</span><span class="hero-art-rule"></span><span class="hero-art-caption">DATA ALAT<br>KELOMPOK 6</span></div>
+    <span class="hero-art-orb"></span>
+  </div>
 </section>
 
 <section class="simple-stat-grid" aria-label="Ringkasan alat dan transaksi" data-total-types="{{ total_types }}" data-total-stock="{{ total_units }}" data-active-loans="{{ active_count }}" data-returned-loans="{{ returned_count }}">
